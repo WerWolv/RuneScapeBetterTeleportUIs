@@ -3,6 +3,13 @@ local text = require("impl/text")
 local TeleportCategories = {}
 TeleportCategories.__index = TeleportCategories
 
+local function builtin(category)
+    if type(category) == "number" then
+        return tostring(category), config.DBRow.FromID(category):GetColumnValues(1)[1]
+    end
+    return category.key, category.label
+end
+
 local function encode(value)
     return value:gsub("[%%,\t\r\n]", function(character)
         return string.format("%%%02X", character:byte())
@@ -83,7 +90,8 @@ function TeleportCategories.NameError(name, data, builtins, exceptID)
     end
 
     for _, category in ipairs(builtins) do
-        if category.label:lower() == normalized then
+        local _, label = builtin(category)
+        if label:lower() == normalized then
             return "This category name is already in use."
         end
     end
@@ -115,8 +123,9 @@ function TeleportCategories:Update(value)
     self.byKey = { all = true }
 
     for _, category in ipairs(self.definition.builtins) do
-        self.choices[#self.choices + 1] = { text = category.label, value = category.key }
-        self.byKey[category.key] = true
+        local key, label = builtin(category)
+        self.choices[#self.choices + 1] = { text = label, value = key }
+        self.byKey[key] = true
     end
 
     for _, category in ipairs(self.data.entries) do

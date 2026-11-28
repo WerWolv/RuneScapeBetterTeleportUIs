@@ -44,8 +44,8 @@ return {
     DJS = { x = 45,  y = 115 }, -- Amlodd district
     DKP = { x = 255, y = 200 }, -- North of Ship Yard
     DKR = { x = 324, y = 90  }, -- Edgeville / Grand Exchange
-    DKS = { x = 220, y = 20  }, -- Polar hunter area
-    DKQ = { x = 255, y = 20  }, -- Glacor Cave
+    DKS = { x = 220, y = 20, hotkeyOffset = { x = 20, y = -10 }  }, -- Polar hunter area
+    DKQ = { x = 255, y = 20, hotkeyOffset = { x = 20, y = -10 }  }, -- Glacor Cave
     DLQ = { x = 408, y = 227 }, -- North of Nardah
     DLR = { x = 55,  y = 203 }, -- Poison Waste
     DLP = { x = 616, y = 115, hotkeyOffset = { x = -10, y = -20 } }, -- Havenhythe, Amberfell

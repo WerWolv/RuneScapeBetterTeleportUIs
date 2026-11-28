@@ -19,36 +19,6 @@ local component = FairyRingMenu.Component
 local plainText = FairyRingMenu.PlainText
 local logRows = FairyRingMenu.ReadLogRows
 
-local function availableRingCount()
-    local count, seen = 0, {}
-
-    -- The table includes unused combinations with an empty location (column 4).
-    -- Special multi-code routes are individual destinations in the same table.
-    for name, rowID in pairs(id.DBRow) do
-        -- Runtime iteration can expose ID -> name rather than the named lookups
-        -- shown in the generated stubs. Normalize before filtering destinations.
-        if type(name) == "number" and type(rowID) == "string" then
-            name, rowID = rowID, name
-        end
-
-        if type(name) == "string" and type(rowID) == "number"
-            and name:match("^FAIRYRINGS_") and not seen[rowID] then
-            seen[rowID] = true
-            local row = config.DBRow[name]
-
-            if row ~= nil and row.ownerDBTable.id == id.DBTable.FAIRYRINGS then
-                local location = row:GetColumnValues(4)[1]
-
-                if type(location) == "string" and text.Trim(location) ~= "" then
-                    count = count + 1
-                end
-            end
-        end
-    end
-
-    return count
-end
-
 function FairyRings:BeginInterface()
     local session = self.session
     local snapshot = session.menu.snapshot
@@ -57,7 +27,8 @@ function FairyRings:BeginInterface()
     session.cursorOverrides = {}
     session.favouriteIcons = {}
     session.headerControls = {}
-    session.availableRingCount = availableRingCount()
+    local _, count = FairyRingMenu.Destinations()
+    session.availableRingCount = count
 
     for _, name in ipairs(headerControls) do
         local control = component(name)

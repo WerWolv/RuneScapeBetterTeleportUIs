@@ -15,7 +15,7 @@ local function indexEntries(entries)
     local language = translations.Current()
 
     local function add(key, label)
-        if key:sub(1, 1) == "^" then
+        if type(key) == "string" and key:sub(1, 1) == "^" then
             patterns[#patterns + 1] = { key = key, pattern = label }
         elseif literals[label] == nil or literals[label] == key then
             literals[label] = key
@@ -24,13 +24,17 @@ local function indexEntries(entries)
         end
     end
 
-    for key in pairs(entries) do
+    for key, entry in pairs(entries) do
         if type(key) == "string" then
             local translated = translations.GetMapping(key, language)
             if translated ~= key then
                 add(key, translated)
             end
             add(key, key)
+        end
+        local label = type(entry) == "table" and entry.nativeLabel or nil
+        if label ~= nil then
+            add(key, label)
         end
     end
 
@@ -169,10 +173,11 @@ function matcher.Match(snapshot, group, validate)
         end
     end
 
-    table.sort(missingKeys)
+    table.sort(missingKeys, function(a, b) return tostring(a) < tostring(b) end)
 
     for _, name in ipairs(missingKeys) do
-        rows[#rows + 1] = { name = name, entryKey = name, locked = true, disabled = true }
+        local label = group.entries[name].nativeLabel or tostring(name)
+        rows[#rows + 1] = { name = label, entryKey = name, locked = true, disabled = true }
     end
 
     return {
@@ -242,7 +247,7 @@ function matcher.Resolve(menu)
         local match
         if not row.locked then
             local pattern = row.matchPattern or row.entryKey
-            if pattern ~= row.name and row.entryKey:sub(1, 1) == "^" then
+            if pattern ~= row.name and type(row.entryKey) == "string" and row.entryKey:sub(1, 1) == "^" then
                 match = table.pack(string.find(row.name, pattern))
             end
 

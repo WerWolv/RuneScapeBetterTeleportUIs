@@ -14,19 +14,19 @@ function CategorySetting:CreateControl(host)
 
     -- Resolve the menu after the shared settings registry has finished loading.
     local menu = require(definition.menu):New()
-    local names = {}
-
-    for name, destination in pairs(menu.definition.entries) do
-        names[destination.categoryKey or name] = destination
-    end
-
     editor.destinations = {}
-
-    for name in pairs(names) do
-        editor.destinations[#editor.destinations + 1] = name
+    for _, destination in pairs(menu.definition.entries) do
+        editor.destinations[#editor.destinations + 1] = {
+            key = destination.categoryKey,
+            name = destination.nameOverride or destination.nativeLabel,
+            icons = menu.GetCategoryIcon and menu:GetCategoryIcon(destination)
+                or destination.icons or menu.definition.icons,
+        }
     end
 
-    table.sort(editor.destinations)
+    table.sort(editor.destinations, function(a, b)
+        return a.name == b.name and a.key < b.key or a.name < b.name
+    end)
 
     editor.category = host:AddList({
         height = 1, entryHeight = rowHeight, width = -12, widthAnchor = 0.36,
@@ -125,20 +125,7 @@ function CategorySetting:CreateControl(host)
 
     editor.grid = IconGrid.New(host.content)
 
-    local entries = {}
-
-    for _, name in ipairs(editor.destinations) do
-        local destination = names[name]
-
-        entries[#entries + 1] = {
-            key = name,
-            name = name,
-            icons = menu.GetCategoryIcon and menu:GetCategoryIcon(destination)
-                or destination.icons or menu.definition.icons,
-        }
-    end
-
-    editor.grid:Build(entries, function(index)
+    editor.grid:Build(editor.destinations, function(index)
         self:ToggleDestination(index)
     end)
 
@@ -224,7 +211,7 @@ function CategorySetting:ToggleDestination(index)
     local destination = editor.destinations[index]
 
     if category ~= nil and destination ~= nil and not editor.updating then
-        category.destinations[destination] = not category.destinations[destination] or nil
+        category.destinations[destination.key] = not category.destinations[destination.key] or nil
         self:Set(Categories.Serialize(editor.data))
     end
 end

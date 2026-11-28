@@ -3,102 +3,87 @@ local backgrounds = require("definitions/backgrounds")
 local teleportIcons = require("definitions/teleport_icons")
 local categoryMap = require("impl/interfaces/presentations/category_map_menu")
 local categories = require("menus/maps/jewellery_box/categories")
+local text = require("impl/text")
 
 local JewelleryBox = categoryMap.Create(TeleportListMenu, "jewelleryBox", categories)
 
 local jewellery = {
-    duelling    = teleportIcons.jewellery.goldEmerald,
-    games       = teleportIcons.jewellery.goldSapphire,
-    respawn     = teleportIcons.jewellery.silverJade,
-    combat      = teleportIcons.jewellery.goldDragonstone,
-    enlightened = teleportIcons.jewellery.silverTopaz,
-    skills      = teleportIcons.jewellery.goldDragonstone,
-    glory       = teleportIcons.jewellery.goldDragonstone,
-    wealth      = teleportIcons.jewellery.goldDragonstone,
-    slaying     = teleportIcons.jewellery.goldEnchantedGem,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_DUELLING] = teleportIcons.jewellery.goldEmerald,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_GAMES] = teleportIcons.jewellery.goldSapphire,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_RESPAWN] = teleportIcons.jewellery.silverJade,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_COMBAT] = teleportIcons.jewellery.goldDragonstone,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_ENLIGHTENED] = teleportIcons.jewellery.silverTopaz,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_SKILLS] = teleportIcons.jewellery.goldDragonstone,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_GLORY] = teleportIcons.jewellery.goldDragonstone,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_WEALTH] = teleportIcons.jewellery.goldDragonstone,
+    [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_SLAYING] = teleportIcons.jewellery.goldEnchantedGem,
 }
 
-local function destination(x, y, category)
+local function destination(x, y)
     return {
         point = { x = x, y = y },
-        categories = { category },
-        icons = jewellery[category],
+        categories = {},
     }
 end
 
 function JewelleryBox:Define()
     local entries = {
-        ["Het's Oasis"]            = destination(369, 161, "duelling"),
-        ["Castle Wars"]            = destination(110, 199, "duelling"),
-        ["Warforge Dig Site"]      = destination(112, 276, "duelling"),
-        ["Fist of Guthix"]         = destination(280, 111, "duelling"),
-        ["Troll Invasion"]         = destination(247, 41,  "games"),
-        ["Barbarian Outpost"]      = destination(147, 69,  "games"),
-        ["Gamers' Grotto"]         = destination(296, 111, "games"),
-        ["Agoroth"]                = destination(145, 300, "games"),
-        ["Corporeal Beast"]        = destination(326, 30,  "games"),
-        ["Burgh de Rott"]          = destination(432, 165, "games"),
-        ["Tears of Guthix"]        = destination(331, 173, "games"),
-        ["Lumbridge Castle"]       = destination(350, 177, "respawn"),
-        ["Falador Castle"]         = destination(275, 128, "respawn"),
-        ["Camelot"]                = destination(216, 93,  "respawn"),
-        ["Soul Wars"]              = destination(53,  275, "respawn"),
-        ["Burthorpe bank"]         = destination(257, 73,  "respawn"),
-        ["Warriors' Guild"]        = destination(239, 70,  "combat"),
-        ["Champions' Guild"]       = destination(336, 121, "combat"),
-        ["Edgeville Monastery"]    = destination(285, 80,  "combat"),
-        ["Ranging Guild"]          = destination(188, 107, "combat"),
-        ["The Nexus"]              = destination(338, 191, "enlightened"),
-        ["Graveyard of Shadows"]   = destination(348, 45,  "enlightened"),
-        ["Bandit Camp"]            = destination(336, 224, "enlightened"),
-        ["Fishing Guild"]          = destination(175, 123, "skills"),
-        ["Mining Guild"]           = destination(295, 135, "skills"),
-        ["Crafting Guild"]         = destination(268, 147, "skills"),
-        ["Cooking Guild"]          = destination(327, 105, "skills"),
-        ["Invention Guild"]        = destination(270, 97,  "skills"),
-        ["Farming Guild"]          = destination(193, 130, "skills"),
-        ["Runecrafting Guild"]     = destination(310, 183, "skills"),
-        ["Edgeville bank"]         = destination(302, 86,  "glory"),
-        ["Karamja"]                = destination(254, 181, "glory"),
-        ["Draynor Village"]        = destination(308, 156, "glory"),
-        ["Al Kharid"]              = destination(371, 196, "glory"),
-        ["Miscellania"]            = destination(113, 17,  "wealth"),
-        ["Grand Exchange"]         = destination(329, 87,  "wealth"),
-        ["Sumona in Pollnivneach"] = destination(374, 234, "slaying"),
-        ["Morytania Slayer Tower"] = destination(404, 76,  "slaying"),
-        ["Fremennik Dungeon"]      = destination(220, 50,  "slaying"),
-        ["Tarn's Lair"]            = destination(413, 157, "slaying"),
+        [id.DBRow.TELEPORT_JEWELLERY_DUELLING_HET_OASIS] = destination(369, 161),
+        [id.DBRow.TELEPORT_JEWELLERY_DUELLING_CASTLE_WARS] = destination(110, 199),
+        [id.DBRow.TELEPORT_JEWELLERY_DUELLING_WARFORGE_DIGSITE] = destination(112, 276),
+        [id.DBRow.TELEPORT_JEWELLERY_DUELLING_FIST_GUTHIX] = destination(280, 111),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_TROLL_INVASION] = destination(247, 41),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_BARBARIAN_OUTPOST] = destination(147, 69),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_GAMER_GROTTO] = destination(296, 111),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_AGOROTH] = destination(145, 300),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_CORP_BEAST] = destination(326, 30),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_BURGH_DE_ROTT] = destination(432, 165),
+        [id.DBRow.TELEPORT_JEWELLERY_GAMES_TEARS_GUTHIX] = destination(331, 173),
+        [id.DBRow.TELEPORT_JEWELLERY_RESPAWN_LUMBRIDGE] = destination(350, 177),
+        [id.DBRow.TELEPORT_JEWELLERY_RESPAWN_FALADOR] = destination(275, 128),
+        [id.DBRow.TELEPORT_JEWELLERY_RESPAWN_CAMELOT] = destination(216, 93),
+        [id.DBRow.TELEPORT_JEWELLERY_RESPAWN_SOUL_WARS] = destination(53, 275),
+        [id.DBRow.TELEPORT_JEWELLERY_RESPAWN_BURTHORPE] = destination(257, 73),
+        [id.DBRow.TELEPORT_JEWELLERY_COMBAT_WARRIOR_GUILD] = destination(239, 70),
+        [id.DBRow.TELEPORT_JEWELLERY_COMBAT_CHAMPIONS_GUILD] = destination(336, 121),
+        [id.DBRow.TELEPORT_JEWELLERY_COMBAT_EDGEVILLE_MONESTARY] = destination(285, 80),
+        [id.DBRow.TELEPORT_JEWELLERY_COMBAT_RANGING_GUILD] = destination(188, 107),
+        [id.DBRow.TELEPORT_JEWELLERY_ENLIGHTENED_NEXUS] = destination(338, 191),
+        [id.DBRow.TELEPORT_JEWELLERY_ENLIGHTENED_GRAVEYARD_SHADOWS] = destination(348, 45),
+        [id.DBRow.TELEPORT_JEWELLERY_ENLIGHTENED_BANDIT_CAMP] = destination(336, 224),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_FISHING] = destination(175, 123),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_MINING] = destination(295, 135),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_CRAFTING] = destination(268, 147),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_COOKING] = destination(327, 105),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_INVENTION] = destination(270, 97),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_FARMING] = destination(193, 130),
+        [id.DBRow.TELEPORT_JEWELLERY_SKILLS_RUNECRAFT] = destination(310, 183),
+        [id.DBRow.TELEPORT_JEWELLERY_GLORY_EDGEVILLE_BANK] = destination(302, 86),
+        [id.DBRow.TELEPORT_JEWELLERY_GLORY_KARAMJA] = destination(254, 181),
+        [id.DBRow.TELEPORT_JEWELLERY_GLORY_DRAYNOR] = destination(308, 156),
+        [id.DBRow.TELEPORT_JEWELLERY_GLORY_ALKHARID] = destination(371, 196),
+        [id.DBRow.TELEPORT_JEWELLERY_WEALTH_MISCELLANIA] = destination(113, 17),
+        [id.DBRow.TELEPORT_JEWELLERY_WEALTH_GRAND_EXCHANGE] = destination(329, 87),
+        [id.DBRow.TELEPORT_JEWELLERY_SLAYING_SUMONA] = destination(374, 234),
+        [id.DBRow.TELEPORT_JEWELLERY_SLAYING_SLAYER_TOWER] = destination(404, 76),
+        [id.DBRow.TELEPORT_JEWELLERY_SLAYING_FREMENNIK_DUNGEON] = destination(220, 50),
+        [id.DBRow.TELEPORT_JEWELLERY_SLAYING_TARN_LAIR] = destination(413, 157),
     }
 
-    for name, entry in pairs(entries) do
-        entry.categoryKey = name
-        entry.nameOverride = name
+    for rowID, entry in pairs(entries) do
+        entry.nativeLabel = text.Clean(config.DBRow.FromID(rowID):GetColumnValues(1)[1])
+        entry.categoryKey = tostring(rowID)
     end
-
-    local aliases = {
-        ["Castle Wars Arena"] = "Castle Wars",
-        ["The Warforge"] = "Warforge Dig Site",
-        ["Warforge"] = "Warforge Dig Site",
-        ["Gamer's Grotto"] = "Gamers' Grotto",
-        ["Gamers Grotto"] = "Gamers' Grotto",
-        ["Burgh De Rott"] = "Burgh de Rott",
-        ["Lumbridge"] = "Lumbridge Castle",
-        ["Falador"] = "Falador Castle",
-        ["Burthorpe"] = "Burthorpe bank",
-        ["Burthorpe Bank"] = "Burthorpe bank",
-        ["Edgeville Monestary"] = "Edgeville Monastery", -- Typo in the game
-        ["Lumbridge Swamp"] = "The Nexus",
-        ["The Nexus (Lumbridge Swamp)"] = "The Nexus",
-        ["South of the Graveyard of Shadows"] = "Graveyard of Shadows",
-        ["Desert bandit camp entrance"] = "Bandit Camp",
-        ["Bandit camp"] = "Bandit Camp",
-        ["Edgeville"] = "Edgeville bank",
-        ["Edgeville Bank"] = "Edgeville bank",
-        ["Pollnivneach"] = "Sumona in Pollnivneach",
-        ["Fremennik Slayer Dungeon"] = "Fremennik Dungeon",
-    }
-    for alias, name in pairs(aliases) do
-        entries[alias] = entries[name]
+    -- Category rows supply their members as well as their localized names.
+    for _, categoryID in ipairs(categories.builtins) do
+        for _, value in ipairs(config.DBRow.FromID(categoryID):GetColumnValues(3)) do
+            local rowID = type(value) == "number" and value or value.id
+            local entry = entries[rowID]
+            if entry ~= nil then
+                entry.categories[#entry.categories + 1] = tostring(categoryID)
+                entry.icons = jewellery[categoryID]
+            end
+        end
     end
 
     return {

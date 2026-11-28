@@ -27,25 +27,16 @@ local function component(name)
     return ui.Interfaces:GetComponent(id.Component["CONSTRUCTION_HOUSE_FURNITURE_PORTAL_NEXUS__" .. name])
 end
 
-local function hasTeleportAction(control)
+local function hasAction(control)
     local ops = control.opConfig
-
-    if ops ~= nil then
-        for index = 1, ops.numOpNames do
-            if text.Clean(ops:GetOpName(index)):lower():find("teleport", 1, true) then
-                return true
-            end
-        end
-    end
-
-    return false
+    return ops ~= nil and ops.numOpNames > 0
 end
 
 -- Rows have a background, shortcut label, spell sprite and destination label.
 -- Inspect their roles rather than assuming that dynamic IDs encode a destination.
 local function readRow(row)
     local labels, sprites = {}, {}
-    local click = hasTeleportAction(row) and row or nil
+    local click = hasAction(row) and row or nil
 
     components.Walk(row, function(control)
         if control == row then
@@ -56,7 +47,7 @@ local function readRow(row)
             return false
         end
 
-        if click == nil and hasTeleportAction(control) then
+        if click == nil and hasAction(control) then
             click = control
         end
 

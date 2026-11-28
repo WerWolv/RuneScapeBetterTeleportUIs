@@ -34,6 +34,36 @@ end
 
 local component = FairyRingMenu.Component
 local plainText = FairyRingMenu.PlainText
+local destinations, destinationCount
+
+-- Codes identify destinations in every language, including ordered multi-code routes.
+function FairyRingMenu.Destinations()
+    if destinations ~= nil then
+        return destinations, destinationCount
+    end
+
+    destinations, destinationCount = {}, 0
+    local seen = {}
+    for key, value in pairs(id.DBRow) do
+        local name, rowID = key, value
+        if type(name) == "number" and type(rowID) == "string" then
+            name, rowID = rowID, name
+        end
+        if type(name) == "string" and type(rowID) == "number"
+            and name:match("^FAIRYRINGS_") and not seen[rowID] then
+            seen[rowID] = true
+            local row = config.DBRow.FromID(rowID)
+            if row ~= nil and row.ownerDBTable.id == id.DBTable.FAIRYRINGS then
+                local code, label = row:GetColumnValues(3)[1], row:GetColumnValues(4)[1]
+                if type(label) == "string" and not text.IsBlank(label) and type(code) == "string" then
+                    destinations[plainText(code):gsub("[%s%-]", "")] = text.Clean(label)
+                    destinationCount = destinationCount + 1
+                end
+            end
+        end
+    end
+    return destinations, destinationCount
+end
 
 -- Discover only native log entries. Coordinates never imply that a ring is unlocked.
 function FairyRingMenu.ReadLogRows()
@@ -45,6 +75,7 @@ function FairyRingMenu.ReadLogRows()
     end
 
     local customAliases = aliases.Parse(settings.Get("fairyRingAliases"))
+    local cachedDestinations = FairyRingMenu.Destinations()
 
     locations:IterateDynamicComponents(function(location)
         local locationText = plainText(location.content)
@@ -98,6 +129,11 @@ function FairyRingMenu.ReadLogRows()
             end
         end
 
+        local name = cachedDestinations[table.concat(row.codes)]
+        if name ~= nil then
+            row.name = name
+            row.text[#row.text + 1] = plainText(name)
+        end
         rows[#rows + 1] = row
         return false
     end)

@@ -1,8 +1,7 @@
 local SplitLayerMenu = require("impl/interfaces/native/split_layer_menu")
-local translations = require("impl/translations")
+local text = require("impl/text")
 
 local PvmPortalMenu = SplitLayerMenu:Extend()
-local portalDestinations
 PvmPortalMenu.interface = PvmPortalMenu
 PvmPortalMenu.cacheNativeSnapshot = true
 PvmPortalMenu.blockDisabledClicks = true
@@ -28,42 +27,16 @@ PvmPortalMenu.nativeInterface = {
 -- PVM_PORTAL_DESTINATION column 1 is that ID; column 3 is its native label.
 -- Column 7 lists picker membership: 1 = Max Guild, 2 = War's Retreat.
 function PvmPortalMenu:ConfigureDestinations(entries)
-    if portalDestinations == nil then
-        portalDestinations = {}
-        for name, rowID in pairs(id.DBRow) do
-            if type(name) == "number" and type(rowID) == "string" then
-                name, rowID = rowID, name
-            end
-            if type(name) == "string" and type(rowID) == "number"
-                and (name:match("^PVM_HUB_PORTAL_") or name:match("^PVM_PORTAL_")) then
-                local row = config.DBRow[name]
-                if row ~= nil and row.ownerDBTable.id == id.DBTable.PVM_PORTAL_DESTINATION then
-                    local destinationID = row:GetColumnValues(1)[1]
-                    local label = row:GetColumnValues(3)[1]
-                    if type(destinationID) == "number" and destinationID > 0 and type(label) == "string" then
-                        local maxGuild, warsRetreat = false, false
-                        for _, picker in ipairs(row:GetColumnValues(7)) do
-                            maxGuild = maxGuild or picker == 1
-                            warsRetreat = warsRetreat or picker == 2
-                        end
-                        portalDestinations[label] = {
-                            id = destinationID,
-                            maxGuildOnly = maxGuild and not warsRetreat,
-                        }
-                    end
-                end
-            end
+    for rowID, entry in pairs(entries) do
+        local row = config.DBRow.FromID(rowID)
+        entry.nativeLabel = text.Clean(row:GetColumnValues(3)[1])
+        entry.portalDestinationID = row:GetColumnValues(1)[1]
+        local maxGuild, warsRetreat = false, false
+        for _, picker in ipairs(row:GetColumnValues(7)) do
+            maxGuild = maxGuild or picker == 1
+            warsRetreat = warsRetreat or picker == 2
         end
-    end
-
-    local language = translations.Current()
-    for name, entry in pairs(entries) do
-        local destination = portalDestinations[translations.GetMapping(name, language)] or portalDestinations[name]
-        if destination ~= nil then
-            -- Aliases share the same definition, so encounter/location names agree.
-            entry.portalDestinationID = destination.id
-            entry.maxGuildOnly = destination.maxGuildOnly
-        end
+        entry.maxGuildOnly = maxGuild and not warsRetreat
     end
 end
 
@@ -93,7 +66,9 @@ function PvmPortalMenu:RefreshAvailability(snapshot)
 
     for _, row in ipairs(self.session.menu.rows) do
         row.assignedPortal = nil
-        if row.disabled and not row.locked then
+        -- Assignment is authoritative even before the native picker finishes
+        -- applying its disabled colours on the first frame.
+        if not row.locked then
             local destinationID = row.destination.portalDestinationID
             if destinationID ~= nil and destinationID == maxGuild then
                 row.assignedPortal = 3
@@ -103,6 +78,7 @@ function PvmPortalMenu:RefreshAvailability(snapshot)
                 row.assignedPortal = 2
             end
         end
+        row.disabled = row.disabled or row.assignedPortal ~= nil
     end
 end
 
@@ -111,7 +87,8 @@ end
 function PvmPortalMenu:IsDisabled(row)
     -- The presentation hides native input artwork and collapses clipped hitboxes.
     -- Its visibleGlobal state is therefore not a native availability signal.
-    return row.native.label.rgba == 0x8E8E8EFF
+    -- Opacity can change during opening and while native artwork is suppressed.
+    return row.native.label.rgb == 0x8E8E8E
 end
 
 return PvmPortalMenu
