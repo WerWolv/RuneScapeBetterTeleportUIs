@@ -73,44 +73,50 @@ function matcher.Match(snapshot, group, validate)
     for _, native in ipairs(snapshot.nativeRows) do
         local name, entryKey, matchPattern
 
-        for label in pairs(native.labels) do
-            local text = nativeLabel(label)
-            local key, pattern = literals[text], nil
+        -- Only adapters with destination-specific static controls supply an ID.
+        if native.entryKey ~= nil then
+            entryKey, name = native.entryKey, native.name
+        else
+            for label in pairs(native.labels) do
+                local text = nativeLabel(label)
+                local key, pattern = literals[text], nil
 
-            if key == false then
-                return nil, "OPTION_" .. native.index .. " matches multiple literal entries: " .. text
-            end
+                if key == false then
+                    return nil, "OPTION_" .. native.index .. " matches multiple literal entries: " .. text
+                end
 
-            -- Literal entries take precedence over explicitly anchored Lua patterns.
-            if key == nil then
-                for _, candidate in ipairs(patterns) do
-                    local candidateKey = candidate.key
-                    if key ~= candidateKey then
-                        local ok, start = pcall(string.find, text, candidate.pattern)
+                -- Literal entries take precedence over explicitly anchored Lua patterns.
+                if key == nil then
+                    for _, candidate in ipairs(patterns) do
+                        local candidateKey = candidate.key
+                        if key ~= candidateKey then
+                            local ok, start = pcall(string.find, text, candidate.pattern)
 
-                        if not ok then
-                            return nil, string.format(
-                                "entry %q has an invalid Lua pattern %q: %s", candidateKey, candidate.pattern, start
-                            )
-                        end
-
-                        if start ~= nil then
-                            if key ~= nil then
-                                return nil, "OPTION_" .. native.index .. " matches multiple pattern entries: " .. text
+                            if not ok then
+                                return nil, string.format(
+                                    "entry %q has an invalid Lua pattern %q: %s", candidateKey, candidate.pattern, start
+                                )
                             end
 
-                            key, pattern = candidateKey, candidate.pattern
+                            if start ~= nil then
+                                if key ~= nil then
+                                    return nil, "OPTION_" .. native.index .. " matches multiple pattern entries: " .. text
+                                end
+
+                                key, pattern = candidateKey, candidate.pattern
+                            end
                         end
                     end
                 end
-            end
 
-            if key ~= nil then
-                if name ~= nil then
-                    return nil, "OPTION_" .. native.index .. " matches multiple entries: " .. matcher.LabelSummary(native.labels)
+                if key ~= nil then
+                    if name ~= nil then
+                        return nil, "OPTION_" .. native.index .. " matches multiple entries: "
+                            .. matcher.LabelSummary(native.labels)
+                    end
+
+                    name, entryKey, matchPattern = text, key, pattern
                 end
-
-                name, entryKey, matchPattern = text, key, pattern
             end
         end
 
@@ -270,7 +276,8 @@ function matcher.SameSnapshot(previous, current)
     for index, native in ipairs(current.nativeRows) do
         local old = previous.nativeRows[index]
 
-        if native.row ~= old.row or native.click ~= old.click or native.index ~= old.index then
+        if native.row ~= old.row or native.click ~= old.click or native.index ~= old.index
+            or native.entryKey ~= old.entryKey or native.name ~= old.name then
             return false
         end
 

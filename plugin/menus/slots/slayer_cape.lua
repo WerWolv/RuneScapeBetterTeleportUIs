@@ -2,6 +2,7 @@ local ModalChoiceMenu = require("impl/interfaces/native/modal_choice_menu")
 local ModelSlotMenu = require("impl/interfaces/presentations/model_slot_menu")
 local teleportIcons = require("definitions/teleport_icons")
 local descriptions = require("definitions/descriptions")
+local text = require("impl/text")
 local SlayerCapePage1 = ModelSlotMenu.Create(ModalChoiceMenu, "slayerCapePage1")
 local SlayerCapePage2 = ModelSlotMenu.Create(ModalChoiceMenu, "slayerCapePage2")
 
@@ -25,13 +26,23 @@ local function description(slayerLevel, combatLevel, location)
     return result .. descriptions.Location(location)
 end
 
+local function cacheNames(definition)
+    for npcID, entry in pairs(definition.entries) do
+        if type(npcID) == "number" then
+            entry.npcID = npcID
+            entry.nativeLabel = entry.hotkey .. ". " .. text.Clean(config.NPC.FromID(npcID).name)
+        end
+    end
+    return definition
+end
+
 function SlayerCapePage1:Define()
-    return {
+    return cacheNames({
         title = "Slayer Masters",
         showTitle = false,
         entries = {
-            ["1. Mandrith"] = {
-                npcID = id.NPC.BOUNTY_MANDRITH,
+            [id.NPC.BOUNTY_MANDRITH] = {
+                hotkey = "1",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = 500,
                 modelOffset = {
@@ -40,15 +51,15 @@ function SlayerCapePage1:Define()
                 },
                 description = description(95, 120, "Level 55 " .. descriptions.Sprite(id.Sprite.HEADICONS_PK_INTERFACE_7) .. " Wilderness")
             },
-            ["2. Laniakea"] = {
-                npcID = id.NPC.SLAYER_MASTER_8_DINO_ISLAND,
+            [id.NPC.SLAYER_MASTER_8_DINO_ISLAND] = {
+                hotkey = "2",
                 animID = id.Seq.DINO_SLAYER_MASTER_IDLE,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(90, 120, "Xolo City, Anachronia")
             },
-            ["3. Morvran"] = {
-                npcID = id.NPC.SLAYER_MASTER_7_IORWERTH,
+            [id.NPC.SLAYER_MASTER_7_IORWERTH] = {
+                hotkey = "3",
                 animID = id.Seq.ELF_2014_SLAYER_MASTER_IDLE,
                 viewDistance = distance,
                 modelOffset = {
@@ -57,36 +68,36 @@ function SlayerCapePage1:Define()
                 },
                 description = description(85, 120, "Iorwerth Clan, Prifddinas")
             },
-            ["4. Kuradal"] = {
-                npcID = id.NPC.SLAYER_MASTER_6_KURADAL,
+            [id.NPC.SLAYER_MASTER_6_KURADAL] = {
+                hotkey = "4",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(75, 110, "Ancient Cavern")
             },
-            ["5. Lapalok"] = {
-                npcID = id.NPC.SLAYER_MASTER_5_LAPALOK,
+            [id.NPC.SLAYER_MASTER_5_LAPALOK] = {
+                hotkey = "5",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(85, 100, "Shilo Village, Karamja")
             },
-            ["5. Duradel"] = {
-                npcID = id.NPC.SLAYER_MASTER_5_DURADEL,
+            [id.NPC.SLAYER_MASTER_5_DURADEL] = {
+                hotkey = "5",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(85, 100, "Shilo Village, Karamja")
             },
-            ["6. Sumona"] = {
-                npcID = id.NPC.SMKI_SUMONA,
+            [id.NPC.SMKI_SUMONA_MULTI] = {
+                hotkey = "6",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(35, 90, "Pollnivneach, Kharidian Desert")
             },
-            ["7. Chaeldar"] = {
-                npcID = id.NPC.SLAYER_MASTER_4,
+            [id.NPC.SLAYER_MASTER_4] = {
+                hotkey = "7",
                 animID = id.Seq.FAIRYKIT_FAIRY_QUEEN_READY,
                 viewDistance = distance,
                 modelOffset = {
@@ -95,15 +106,15 @@ function SlayerCapePage1:Define()
                 },
                 description = description(0, 75, "Zanaris")
             },
-            ["8. Mazchna"] = {
-                npcID = id.NPC.SLAYER_MASTER_2_MAZCHNA,
+            [id.NPC.SLAYER_MASTER_2_MAZCHNA] = {
+                hotkey = "8",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(0, 50, "Canifis, Morytania")
             },
-            ["9. The Raptor"] = {
-                npcID = id.NPC.SLAYER_MASTER_2A_FORT_SLAYER,
+            [id.NPC.SLAYER_MASTER_2A_FORT_SLAYER] = {
+                hotkey = "9",
                 animID = id.Seq.SIGHERO_RAPTOR_CASUAL_READY,
                 viewDistance = distance,
                 modelOffset = offset,
@@ -115,37 +126,37 @@ function SlayerCapePage1:Define()
                 icons = teleportIcons.nextArrow,
             },
         },
-    }
+    })
 end
 
 function SlayerCapePage2:Define()
-    return {
+    return cacheNames({
         title = "Slayer Masters",
         showTitle = false,
         entries = {
-            ["1. Vannaka"] = {
-                npcID = id.NPC.SLAYER_MASTER_3,
+            [id.NPC.SLAYER_MASTER_3] = {
+                hotkey = "1",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(0, 30, "Edgeville")
             },
-            ["2. Jacquelyn"] = {
-                npcID = id.NPC.SLAYER_MASTER_1A_JACQUELYN,
+            [id.NPC.SLAYER_MASTER_1A_JACQUELYN] = {
+                hotkey = "2",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(0, 0, "Lumbridge")
             },
-            ["3. Spria"] = {
-                npcID = id.NPC.SLAYER_MASTER_1_SPRIA,
+            [id.NPC.SLAYER_MASTER_1_SPRIA] = {
+                hotkey = "3",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
                 description = description(0, 0, "Burthorpe")
             },
-            ["3. Turael"] = {
-                npcID = id.NPC.SLAYER_MASTER_1_TUREAL,
+            [id.NPC.SLAYER_MASTER_1_TUREAL] = {
+                hotkey = "3",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
                 modelOffset = offset,
@@ -158,7 +169,7 @@ function SlayerCapePage2:Define()
                 point = { x = 100, y = 100 }
             }
         },
-    }
+    })
 end
 
 return { SlayerCapePage1, SlayerCapePage2 }

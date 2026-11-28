@@ -25,8 +25,8 @@ function PassageOfTheAbyss:Define()
     return {
         title = "Passage of the Abyss",
         items = {
-            ["amulet of glory"] = {
-                item = id.Obj.AMULET_OF_GLORY_4,
+            [id.Obj.AMULET_OF_GLORY_4] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(7),
                 description = destinations({
                     "Edgeville",
                     "Karamja",
@@ -34,8 +34,8 @@ function PassageOfTheAbyss:Define()
                     "Al Kharid",
                 }),
             },
-            ["combat bracelet"] = {
-                item = id.Obj.JEWL_BRACELET_OF_COMBAT_4,
+            [id.Obj.JEWL_BRACELET_OF_COMBAT_4] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(8),
                 description = destinations({
                     "Warriors' Guild",
                     "Champions' Guild",
@@ -43,39 +43,39 @@ function PassageOfTheAbyss:Define()
                     "Ranging Guild",
                 }),
             },
-            ["delver's anklet"] = {
-                item = id.Obj.PLATINUM_DELVERS_ANKLET,
+            [id.Obj.PLATINUM_DELVERS_ANKLET] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(13),
                 description = destinations({
                     "Brimhaven Dungeon",
                     "Fremennik Slayer Dungeon",
                     "Polypore Dungeon",
                 }),
             },
-            ["dig site pendant"] = {
-                item = id.Obj.NECKLACE_OF_DIGSITE_5,
+            [id.Obj.NECKLACE_OF_DIGSITE_5] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(9),
                 description = destinations({
                     "Varrock Dig Site",
                     "Senntisten Temple",
                     "Exam Centre",
                 }),
             },
-            ["enlightened amulet"] = {
-                item = id.Obj.ENCHANTED_TOPAZ_AMULET_NEW,
+            [id.Obj.ENCHANTED_TOPAZ_AMULET_NEW] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(11),
                 description = destinations({
                     "Lumbridge Swamp",
                     "South of the Graveyard of Shadows",
                     "Desert bandit camp entrance",
                 }),
             },
-            ["ferocious ring"] = {
-                item = id.Obj.SLAYGUILD_RING_5,
+            [id.Obj.SLAYGUILD_RING_5] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(1),
                 description = destinations({
                     "Kuradal",
                     "Morvran",
                 }),
             },
-            ["games necklace"] = {
-                item = id.Obj.NECKLACE_OF_MINIGAMES_8,
+            [id.Obj.NECKLACE_OF_MINIGAMES_8] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(2),
                 description = destinations({
                     "Troll Invasion",
                     "Barbarian Outpost",
@@ -86,8 +86,8 @@ function PassageOfTheAbyss:Define()
                     "Tears of Guthix",
                 }),
             },
-            ["ring of duelling"] = {
-                item = id.Obj.RING_OF_DUELING_8,
+            [id.Obj.RING_OF_DUELING_8] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(3),
                 description = destinations({
                     "Het's Oasis",
                     "Castle Wars Arena",
@@ -95,8 +95,8 @@ function PassageOfTheAbyss:Define()
                     "Fist of Guthix",
                 }),
             },
-            ["ring of respawn"] = {
-                item = id.Obj.ENCHANTED_JADE_RING_NEW,
+            [id.Obj.ENCHANTED_JADE_RING_NEW] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(10),
                 description = destinations({
                     "Lumbridge",
                     "Falador",
@@ -105,8 +105,8 @@ function PassageOfTheAbyss:Define()
                     "Burthorpe",
                 }),
             },
-            ["ring of slaying"] = {
-                item = id.Obj.SMKI_RING_OF_SLAYING_8,
+            [id.Obj.SMKI_RING_OF_SLAYING_8] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(6),
                 description = destinations({
                     "Pollnivneach (Sumona)",
                     "Morytania Slayer Tower",
@@ -114,15 +114,15 @@ function PassageOfTheAbyss:Define()
                     "Tarn's Lair",
                 }),
             },
-            ["ring of wealth"] = {
-                item = id.Obj.RING_OF_WEALTH_4,
+            [id.Obj.RING_OF_WEALTH_4] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(4),
                 description = destinations({
                     "Miscellania throne room",
                     "Grand Exchange",
                 }),
             },
-            ["skills necklace"] = {
-                item = id.Obj.JEWL_NECKLACE_OF_SKILLS_4,
+            [id.Obj.JEWL_NECKLACE_OF_SKILLS_4] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(5),
                 description = destinations({
                     "Fishing Guild",
                     "Mining Guild",
@@ -133,8 +133,8 @@ function PassageOfTheAbyss:Define()
                     "Runecrafting Guild",
                 }),
             },
-            ["traveller's necklace"] = {
-                item = id.Obj.ENCHANTED_JADE_NECKLACE_NEW,
+            [id.Obj.ENCHANTED_JADE_NECKLACE_NEW] = {
+                nativeLabel = config.Enum.ALCH_ONYX_TELEPORT_ITEM_NAMES:GetOutputValue(12),
                 description = destinations({
                     "Wizards' Tower",
                     "Outpost",
@@ -162,6 +162,10 @@ function PassageOfTheAbyss:Match(snapshot)
     }
 
     local rows = {}
+    local itemIDs = {}
+    for itemID, item in pairs(self.definition.items) do
+        itemIDs[item.nativeLabel:lower()] = itemID
+    end
 
     for index, native in ipairs(snapshot.nativeRows) do
         local name     = next(native.labels)
@@ -174,27 +178,30 @@ function PassageOfTheAbyss:Match(snapshot)
         itemName = itemName:gsub("%.$", "")
 
         local normalized = itemName:lower()
+        -- Empty slots and Cancel use slot-local keys; jewellery uses object IDs.
+        local entryKey = -index
 
         if index == slotCount + 1 then
             if normalized ~= "cancel" then
                 return nil, "expected Cancel after the six slots"
             end
 
-            group.entries[name] = { hidden = true }
+            group.entries[entryKey] = { hidden = true }
         elseif normalized == "empty slot" then
-            group.entries[name] = {
+            group.entries[entryKey] = {
                 empty = true,
                 hidden = true,
             }
         else
-            local item = self.definition.items[normalized]
+            entryKey = itemIDs[normalized]
+            local item = self.definition.items[entryKey]
 
             if item == nil then
                 return nil, "unknown Passage jewellery: " .. itemName
             end
 
-            group.entries[name] = {
-                objectID = item.item,
+            group.entries[entryKey] = {
+                objectID = entryKey,
                 nameOverride = itemName,
                 description = item.description,
             }
@@ -202,7 +209,7 @@ function PassageOfTheAbyss:Match(snapshot)
 
         rows[#rows + 1] = {
             name = name,
-            entryKey = name,
+            entryKey = entryKey,
             row = native.row,
             click = native.click,
             native = native,

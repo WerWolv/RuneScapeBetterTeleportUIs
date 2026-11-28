@@ -22,56 +22,47 @@ function GnomeGliders:Define()
         title = "Gnome Gliders",
         background = backgrounds.runescapeSurfaceFull,
         entries = {
-            ["Grand Tree"] = {
-                nameOverride = "Ta Quir Priw",
+            [id.Component.GLIDERMAP__GRANDTREE_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Grand Tree, Tree Gnome Stronghold"),
                 point = { x = 105, y = 67 },
                 icons = glider(20, 55),
             },
-            ["White Wolf Mountain"] = {
-                nameOverride = "Sindarpos",
+            [id.Component.GLIDERMAP__MOUNTAIN_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("White Wolf Mountain"),
                 point = { x = 242, y = 93 },
                 icons = glider(65, 50),
             },
-            ["Digsite"] = {
-                nameOverride = "Lemanto Andra",
+            [id.Component.GLIDERMAP__DIGSITE_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Digsite"),
                 point = { x = 387, y = 120 },
                 icons = glider(110, 60),
             },
-            ["Al Kharid"] = {
-                nameOverride = "Kar-Hewo",
+            [id.Component.GLIDERMAP__DESERT_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("North of Al Kharid"),
                 point = { x = 374, y = 163 },
                 icons = glider(155, 55),
             },
-            ["Karamja"] = {
-                nameOverride = "Gandius",
+            [id.Component.GLIDERMAP__JUNGLE_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Eastern Karamja"),
                 point = { x = 285, y = 232 },
                 icons = glider(200, 50),
             },
-            ["Feldip Hills"] = {
-                nameOverride = "Lemantolly Undri",
+            [id.Component.GLIDERMAP__OGRE_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Feldip Hills"),
                 point = { x = 155, y = 240 },
                 icons = glider(245, 60),
             },
-            ["Tree Gnome Village"] = {
-                nameOverride = "Priw Gnomo Andralo",
+            [id.Component.GLIDERMAP__TGV_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Outside of Tree Gnome Village"),
                 point = { x = 129, y = 174 },
                 icons = glider(290, 55),
             },
-            ["Prifddinas"] = {
-                nameOverride = "Dylandra",
+            [id.Component.GLIDERMAP__ELFCITY_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Meilyr Clan, Prifddinas"),
                 point = { x = 72, y = 117 },
                 icons = glider(335, 50),
             },
-            ["Tuai Leit"] = {
-                nameOverride = "Kai-Undri",
+            [id.Component.GLIDERMAP__ELR1_BUTTON_ACTIVE_LAYER] = {
                 description = descriptions.Location("Tuai Leit, The Arc"),
                 anchor = "bottomRight",
                 icons = {

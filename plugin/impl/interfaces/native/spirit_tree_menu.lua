@@ -21,19 +21,20 @@ SpiritTreeMenu.nativeInterface = {
 
 -- These static controls identify destinations; their sibling text supplies the
 -- current shortcut. The native HUBS_LAYER retains all keyboard/action scripts.
+-- Keep this fixed list in SPIRITTREE_TEXT/SPIRITTREE_COORD key order.
 local destinations = {
-    { "VILLAGE", "COM_12", "Tree Gnome Village" },
-    { "STRONGHOLD", "COM_14", "Tree Gnome Stronghold" },
-    { "OURANIA", "COM_16", "Battlefield" },
-    { "GRANDEXCHANGE", "COM_18", "Grand Exchange" },
-    { "MOBILISINGARMIES", "COM_20", "South Feldip Hills" },
-    { "PORTSARIM", "COM_22", "Port Sarim" },
-    { "ETCETERIA", "COM_24", "Etceteria" },
-    { "BRIMHAVEN", "COM_26", "Brimhaven" },
-    { "POISONWASTE", "COM_28", "Poison Waste" },
-    { "ELFCITY", "ELFCITY_TEXT", "Prifddinas" },
-    { "MANOR_FARM", "MANOR_FARM_TEXT", "Manor Farm" },
-    { "POH", "POH_TEXT", "Player-owned house" },
+    { id.Component.SPIRITTREE2__VILLAGE, id.Component.SPIRITTREE2__COM_12 },
+    { id.Component.SPIRITTREE2__STRONGHOLD, id.Component.SPIRITTREE2__COM_14 },
+    { id.Component.SPIRITTREE2__OURANIA, id.Component.SPIRITTREE2__COM_16 },
+    { id.Component.SPIRITTREE2__GRANDEXCHANGE, id.Component.SPIRITTREE2__COM_18 },
+    { id.Component.SPIRITTREE2__MOBILISINGARMIES, id.Component.SPIRITTREE2__COM_20 },
+    { id.Component.SPIRITTREE2__PORTSARIM, id.Component.SPIRITTREE2__COM_22 },
+    { id.Component.SPIRITTREE2__ETCETERIA, id.Component.SPIRITTREE2__COM_24 },
+    { id.Component.SPIRITTREE2__BRIMHAVEN, id.Component.SPIRITTREE2__COM_26 },
+    { id.Component.SPIRITTREE2__POISONWASTE, id.Component.SPIRITTREE2__COM_28 },
+    { id.Component.SPIRITTREE2__ELFCITY, id.Component.SPIRITTREE2__ELFCITY_TEXT },
+    { id.Component.SPIRITTREE2__MANOR_FARM, id.Component.SPIRITTREE2__MANOR_FARM_TEXT },
+    { id.Component.SPIRITTREE2__POH, id.Component.SPIRITTREE2__POH_TEXT },
 }
 
 local function component(name)
@@ -60,7 +61,8 @@ function SpiritTreeMenu:ReadInterface()
     local rows = {}
 
     for index, destination in ipairs(destinations) do
-        local click, label = component(destination[1]), component(destination[2])
+        local click = ui.Interfaces:GetComponent(destination[1])
+        local label = ui.Interfaces:GetComponent(destination[2])
 
         if click == nil or click.parent ~= hubs or click.type ~= ui.ComponentType.SPRITE
             or label == nil or label.parent ~= hubs or label.type ~= ui.ComponentType.LABEL then
@@ -70,11 +72,16 @@ function SpiritTreeMenu:ReadInterface()
         end
 
         -- Include hidden destinations too, allowing availability to change live.
+        local destinationID = index - 1
+        local name = text.Clean(config.Enum.SPIRITTREE_TEXT:GetOutputValue(destinationID))
         rows[index] = {
             row = click,
             click = click,
             label = label,
-            labels = { [destination[3]] = true },
+            entryKey = destination[1],
+            destinationID = destinationID,
+            name = name,
+            labels = { [name] = true },
             shortcut = text.Clean(label.content),
             index = index,
         }
@@ -105,8 +112,8 @@ function SpiritTreeMenu:GetSnapshot()
     for index, destination in ipairs(destinations) do
         local row = snapshot.nativeRows[index]
 
-        current = current and component(destination[1]) == row.click and row.click.parent == snapshot.hubs
-            and component(destination[2]) == row.label and row.label.parent == snapshot.hubs
+        current = current and ui.Interfaces:GetComponent(destination[1]) == row.click and row.click.parent == snapshot.hubs
+            and ui.Interfaces:GetComponent(destination[2]) == row.label and row.label.parent == snapshot.hubs
             and text.Clean(row.label.content) == row.shortcut
     end
 
@@ -141,7 +148,7 @@ function SpiritTreeMenu:RefreshAvailability(snapshot)
     end
 
     for _, row in ipairs(self.session.menu.rows) do
-        local coordinate = config.Enum.SPIRITTREE_COORD:GetOutputValue(row.native.index - 1)
+        local coordinate = config.Enum.SPIRITTREE_COORD:GetOutputValue(row.native.destinationID)
 
         if coordinate ~= nil and type(coordinate) ~= "number" then
             coordinate = coordinate:ToPacked()

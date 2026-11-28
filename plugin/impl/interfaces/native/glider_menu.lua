@@ -20,15 +20,8 @@ GliderMenu.nativeInterface = {
 }
 
 local destinations = {
-    { "GRANDTREE", "Grand Tree" },
-    { "MOUNTAIN", "White Wolf Mountain" },
-    { "DIGSITE", "Digsite" },
-    { "DESERT", "Al Kharid" },
-    { "JUNGLE", "Karamja" },
-    { "OGRE", "Feldip Hills" },
-    { "TGV", "Tree Gnome Village" },
-    { "ELFCITY", "Prifddinas" },
-    { "ELR1", "Tuai Leit" },
+    "GRANDTREE", "MOUNTAIN", "DIGSITE", "DESERT", "JUNGLE",
+    "OGRE", "TGV", "ELFCITY", "ELR1",
 }
 
 local function component(name)
@@ -55,7 +48,7 @@ function GliderMenu:ReadInterface()
     local rows = {}
 
     for index, destination in ipairs(destinations) do
-        local prefix = destination[1] .. "_BUTTON"
+        local prefix = destination .. "_BUTTON"
         local row = component(prefix .. "_LAYER")
         local click = component(prefix .. "_ACTIVE_LAYER")
         local labelLayer = component(prefix .. "_TEXT_LAYER")
@@ -65,7 +58,7 @@ function GliderMenu:ReadInterface()
         if row == nil or row.parent ~= hubs or click == nil or click.parent ~= row
             or labelLayer == nil or labelLayer.parent ~= row or label == nil or label.parent ~= labelLayer
             or label.type ~= ui.ComponentType.LABEL or disabled == nil or disabled.parent ~= row then
-            self:ReportMatch({ "Not matched: missing Gnome Glider button controls for " .. destination[1] .. "." })
+            self:ReportMatch({ "Not matched: missing Gnome Glider button controls for " .. destination .. "." })
 
             return nil
         end
@@ -79,7 +72,9 @@ function GliderMenu:ReadInterface()
             labelLayer = labelLayer,
             disabledLayer = disabled,
             labelContent = labelContent,
-            labels = { [destination[2]] = true },
+            entryKey = id.Component["GLIDERMAP__" .. prefix .. "_ACTIVE_LAYER"],
+            name = labelContent,
+            labels = { [labelContent] = true },
             shortcut = text.Hotkey(labelContent),
             index = index,
         }
@@ -118,7 +113,7 @@ function GliderMenu:GetSnapshot()
         and component("WORLD_MAP") == snapshot.map and snapshot.map.parent == snapshot.content
 
     for index, destination in ipairs(destinations) do
-        local prefix = destination[1] .. "_BUTTON"
+        local prefix = destination .. "_BUTTON"
         local row = snapshot.nativeRows[index]
 
         current = current and component(prefix .. "_LAYER") == row.row and row.row.parent == snapshot.hubs
