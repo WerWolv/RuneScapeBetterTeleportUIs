@@ -70,10 +70,12 @@ function SpiritTrees:Define()
                 point = { x = 180, y = 113 },
             },
             [id.Component.SPIRITTREE2__POH] = {
+                nameOverride = "Your house",
+                icons = treeIcon("poh", 80),
                 disabledDescription = descriptions.Text("Needs to be built first")
                     .. descriptions.LevelRequirement(83, descriptions.SKILL.FARMING)
                     .. descriptions.LevelRequirement(75, descriptions.SKILL.CONSTRUCTION),
-                point = { x = 60, y = 290 },
+                point = { x = 40, y = 280 },
             },
         },
     }
