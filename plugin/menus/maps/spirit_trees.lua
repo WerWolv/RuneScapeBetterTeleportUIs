@@ -32,6 +32,7 @@ function SpiritTrees:Define()
             },
             [id.Component.SPIRITTREE2__OURANIA] = {
                 id = "battlefield",
+                icons = treeIcon("battlefield"),
                 point = { x = 145, y = 134 },
             },
             [id.Component.SPIRITTREE2__GRANDEXCHANGE] = {
