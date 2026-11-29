@@ -12,7 +12,7 @@ local utils = require("impl/utils")
 
 local ModelSlotMenu = {}
 
-local slotSize, rowGap, inset = 112, 8, 12
+local slotSize, columnGap, rowGap, inset = 112, 1, 8, 8
 local modelInset = 6
 local scrollbarWidth = 16
 local hoverHookID = "teleportModelHover"
@@ -289,7 +289,7 @@ function ModelSlotMenu:CalculateLayout()
     local overlayLabels = self.definition.overlayLabels == true
     local labelStyle = self:GetLabelStyle()
     local rightInset = self.definition.rightInset or inset
-    local gridWidth = columns * slotSize + inset * 2
+    local gridWidth = columns * slotSize + (columns - 1) * columnGap + inset * 2
     local availableWidth = (session.layoutWidth or session.layoutParent.width)
         - session.left - session.right - 16 - scrollWidth
     local availableHeight = (session.layoutHeight or session.layoutParent.height) - session.top - session.bottom - 16
@@ -479,7 +479,7 @@ function ModelSlotMenu:ApplyLayout(layout)
         local index = slotIndex - 1
         local cardRow = layout.cardRows and layout.cardRows[math.floor(index / layout.columns) + 1]
         local labelHeight = cardRow and cardRow.labelHeight or layout.labelHeight
-        local x = inset + (index % layout.columns) * slotSize
+        local x = inset + (index % layout.columns) * (slotSize + columnGap)
         local y = cardRow and cardRow.top
             or inset + math.floor(index / layout.columns) * (slotSize + labelHeight + layout.rowGap)
         local width, height = slotSize, slotSize + labelHeight
