@@ -191,9 +191,6 @@ end
 local function updateLock(marker, width, height, locked)
     if locked and marker.lock == nil then
         local lock = prettyui.NewComponent(ui.Sprite, marker.layer)
-        local lockSize = math.max(1, math.min(50, width, height))
-        lock:SetSize(lockSize, lockSize)
-        lock:SetPos(marker.inset + width - lockSize / 1.3, marker.inset + height - lockSize / 1.3)
         lock.spriteID = id.Sprite.RS_MOBILE_ICON_LOCK_ABILITY_BOOK
         lock.clickthrough = true
         lock.shadowRGBA = 0x000000FF
@@ -204,6 +201,12 @@ local function updateLock(marker, width, height, locked)
         marker.lock.hidden = not locked
 
         if locked then
+            if marker.lockWidth ~= width or marker.lockHeight ~= height or marker.lockInset ~= marker.inset then
+                local size = math.max(1, math.min(50, width, height))
+                marker.lock:SetSize(size, size)
+                marker.lock:SetPos(marker.inset + width - size / 1.3, marker.inset + height - size / 1.3)
+                marker.lockWidth, marker.lockHeight, marker.lockInset = width, height, marker.inset
+            end
             marker.lock:MoveToFront()
         end
     end
@@ -394,11 +397,6 @@ function buttonIcon:GetMarker(name, icons, highlighted, disabled, locked, showLo
         end
 
         marker.width, marker.height, marker.inset = width, height, inset
-
-        if marker.lock ~= nil then
-            marker.lock:Destroy()
-            marker.lock = nil
-        end
     end
 
     if marker.itemSprite ~= nil and (marker.objectID ~= objectID or marker.objectCount ~= objectCount) then

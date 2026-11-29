@@ -206,9 +206,6 @@ function TirannwnQuiver:ReleaseVisuals()
         end
 
         self.session.hotkeys = nil
-    end
-
-    if self.session ~= nil then
         cleanup.Release(self.session, "chargesText")
     end
 end

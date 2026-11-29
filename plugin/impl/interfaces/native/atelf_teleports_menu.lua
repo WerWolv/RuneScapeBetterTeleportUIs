@@ -40,7 +40,6 @@ function AtelfTeleportsMenu:ReadInterface()
                 labels = { [name] = true },
                 row = control,
                 click = control,
-                disabled = not control.visibleGlobal,
             }
         end
     end
@@ -50,6 +49,11 @@ function AtelfTeleportsMenu:ReadInterface()
         content = content,
         nativeRows = rows,
     }
+end
+
+-- Cached discovery owns identities; availability follows the live native buttons.
+function AtelfTeleportsMenu:IsDisabled(row)
+    return not row.click.visibleGlobal
 end
 
 -- These controls can live outside the window subtree; capture each override explicitly.

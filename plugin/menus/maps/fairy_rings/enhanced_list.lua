@@ -108,11 +108,7 @@ function FairyRings:UpdateSearchAutoFocus()
     local enabled = userSettings.Get("autoFocusFairyRingSearch")
 
     if not enabled then
-        if self.searchInput ~= nil then
-            self.searchInput:Destroy()
-            self.searchInput = nil
-        end
-
+        cleanup.Release(self, "searchInput")
         return
     end
 

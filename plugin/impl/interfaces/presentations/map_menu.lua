@@ -73,11 +73,11 @@ function MapMenu:CalculateLayout(reservedWidth)
 
     local availableWidth = (session.layoutWidth or session.layoutParent.width) - (reservedWidth or 0)
     local availableHeight = session.layoutHeight or session.layoutParent.height
-    local maxWidth = math.min(
+    local maxWidth = math.max(1, math.min(
         math.max(constants.maxWidth * self:GetSizeMultiplier(), minWidth),
         availableWidth - session.left - session.right - 16
-    )
-    local maxHeight = availableHeight - session.top - session.bottom - 16
+    ))
+    local maxHeight = math.max(1, availableHeight - session.top - session.bottom - 16)
     mapCrop.SetViewport(session.menu, maxWidth, maxHeight)
     local crop = geometry.Bounds(session.menu.background)
     local scale = math.min(

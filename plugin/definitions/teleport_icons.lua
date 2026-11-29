@@ -210,7 +210,7 @@ return {
         imageWidth = 64,
         imageHeight = 64,
         shadowColor = 0x9A4521FF,
-        shadowColorHovered = 0x9A4521C
+        shadowColorHovered = 0x9A4521CC
     },
     bigBookOPiracy = {
         objectID = id.Obj.PIRATEFINALE_TELEPORT,

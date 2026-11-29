@@ -207,7 +207,8 @@ function CategoryMap:CalculateLayout()
     self.filters:Update()
 
     local session = self.session
-    local availableWidth = (session.layoutWidth or session.layoutParent.width) - session.left - session.right - 16
+    local availableWidth = math.max(1, (session.layoutWidth or session.layoutParent.width)
+        - session.left - session.right - 16)
     local panelWidth = math.min(sidebarWidth, math.floor(availableWidth * 0.4))
     local layout = MapMenu.CalculateLayout(self, panelWidth)
     layout.panelWidth = panelWidth

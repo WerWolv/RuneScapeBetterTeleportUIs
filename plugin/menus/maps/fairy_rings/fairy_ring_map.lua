@@ -20,6 +20,7 @@ local markerWidth, codeHeight = 44, 17
 local favouriteColour = 0xFFD700FF
 local markerTopPadding = 3 + (hoveredIconSize - iconSize) / 2
 local listRowHeight, compactListRowHeight, listRowGap = 44, 26, 2
+local defaultHotkeyOffset = { x = 10, y = -20 }
 
 function View.New(parent, tooltipLayer)
     local mount = ContentLayer.New(parent)
@@ -245,12 +246,6 @@ function View:LayoutMarker(item, showCodes)
     item.label:SetSize(width, codeHeight)
     item.label.content = row.code
     item.label.hidden = not showCodes
-
-    -- Keep badge offsets fixed in UI pixels, independently of icon size or hover enlargement.
-    item.hotkeyOffset = {
-        x = 10,
-        y = -20,
-    }
 end
 
 function View:LayoutListRow(item, index, showCodes, showFavourites)
@@ -423,7 +418,8 @@ function View:Update(rows, selectedName)
             disabled = false,
             forceVisible = item.favouriteHighlighted,
             inset = not item.mapped and 4 or nil,
-            offset = item.mapped and item.row.point.hotkeyOffset or item.hotkeyOffset,
+            -- Offsets stay in UI pixels, independently of icon size or hover enlargement.
+            offset = item.mapped and (item.row.point.hotkeyOffset or defaultHotkeyOffset) or nil,
         })
         item.hotkey:SetAlpha(item.matches and 1 or 0.2)
 

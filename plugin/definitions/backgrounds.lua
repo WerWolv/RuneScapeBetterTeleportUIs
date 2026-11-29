@@ -103,8 +103,8 @@ return {
     },
     misthalinAsgarnia = {
         sprites = {
-            { id.Sprite.AIF_SKILL_PIONEER_MAP_489x291_0, id.Sprite.AIF_SKILL_PIONEER_MAP_489x291_1, id.Sprite.AIF_SKILL_PIONEER_MAP_489x291_2 },
-            { id.Sprite.AIF_SKILL_PIONEER_MAP_489x291_3, id.Sprite.AIF_SKILL_PIONEER_MAP_489x291_4, id.Sprite.AIF_SKILL_PIONEER_MAP_489x291_5 }
+            { id.Sprite.AIF_SKILL_PIONEER_MAP_489X291_0, id.Sprite.AIF_SKILL_PIONEER_MAP_489X291_1, id.Sprite.AIF_SKILL_PIONEER_MAP_489X291_2 },
+            { id.Sprite.AIF_SKILL_PIONEER_MAP_489X291_3, id.Sprite.AIF_SKILL_PIONEER_MAP_489X291_4, id.Sprite.AIF_SKILL_PIONEER_MAP_489X291_5 }
         },
         width = 489,
         height = 290

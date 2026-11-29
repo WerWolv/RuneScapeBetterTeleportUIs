@@ -180,9 +180,8 @@ function SlayerCapePage2:Define()
             ["4. Previous page"] = {
                 id = "back",
                 anchor = "bottomRight",
-                nameOverride = "Next",
-                icons = teleportIcons.nextArrow,
-                point = { x = 100, y = 100 }
+                nameOverride = "Back",
+                icons = teleportIcons.prevArrow,
             }
         },
     })
