@@ -21,6 +21,20 @@ local favouriteColour = 0xFFD700FF
 local markerTopPadding = 3 + (hoveredIconSize - iconSize) / 2
 local listRowHeight, compactListRowHeight, listRowGap = 44, 26, 2
 local defaultHotkeyOffset = { x = 10, y = -20 }
+local ringImages = Plugin.resources.icons.fairy_ring
+-- Anchor to the unselected pin, so state outlines never move the destination.
+local markerIcons = {
+    ["regular.down"] = { images = ringImages.regular.down, tipX = 0.5, tipY = 146 / 160 },
+    ["regular.up"] = { images = ringImages.regular.up, tipX = 0.5, tipY = 15 / 160 },
+    ["regular.left"] = { images = ringImages.regular.left, tipX = 16 / 160, tipY = 0.5 },
+    ["regular.right"] = { images = ringImages.regular.right, tipX = 144 / 160, tipY = 0.5 },
+    ["special.poh"] = { images = ringImages.special.poh, tipX = 0.5, tipY = 146 / 160 },
+}
+
+local function markerIcon(point)
+    local name = point.icon or "regular.down"
+    return assert(markerIcons[name], "Unknown Fairy Ring icon: " .. tostring(name))
+end
 
 function View.New(parent, tooltipLayer)
     local mount = ContentLayer.New(parent)
@@ -139,15 +153,15 @@ local function setRingSprite(sprite, image)
     sprite.sprite = image
 end
 
-local function ringSprite(parent)
+local function ringSprite(parent, image)
     local sprite = prettyui.NewComponent(ui.Sprite, parent, { categoryID = "auto" })
-    setRingSprite(sprite, Plugin.resources.icons.fairy_ring.fairy_ring_regular)
+    setRingSprite(sprite, image)
     sprite.clickthrough = true
     return sprite
 end
 
 function View:CreateItem(row)
-    local parent = row.point and self.root or self.list.content
+    local parent = row.point and self.background.layer or self.list.content
     local target = prettyui.NewComponent(ui.Layer, parent)
     target.clickthrough = true
     local item = {
@@ -157,9 +171,10 @@ function View:CreateItem(row)
     self.items[row.key] = item
 
     if item.mapped then
-        item.shadow = ringSprite(target)
+        local image = markerIcon(row.point).images.unselected
+        item.shadow = ringSprite(target, image)
         item.shadow.rgb = 0x000000
-        item.icon = ringSprite(target)
+        item.icon = ringSprite(target, image)
     else
         item.selection = prettyui.NewComponent(ui.Rectangle, target)
         item.selection.fill = true
@@ -175,7 +190,7 @@ function View:CreateItem(row)
         item.label:AlignTo(ui.AlignMode.TOPLEFT)
     end
 
-    item.hotkey = HotkeyBadge.New(item.mapped and parent or target, row.shortcut)
+    item.hotkey = HotkeyBadge.New(item.mapped and self.root or target, row.shortcut)
 
     if not self.contexts[parent] then
         prettyui.Tooltip.registerContext(parent, self.tooltipLayer, function(control)
@@ -229,18 +244,23 @@ function View:LayoutMarker(item, showCodes)
     local row = item.row
     local x, y = geometry.Project(backgrounds.runescapeSurfaceFull, row.point, self.layout.width, self.layout.mapHeight)
     local scale = (row.point.size or iconSize) / iconSize
+    local icon = markerIcon(row.point)
 
-    if item.markerX == x and item.markerY == y and item.showCodes == showCodes and item.markerScale == scale then
+    if item.markerX == x and item.markerY == y and item.showCodes == showCodes
+        and item.markerScale == scale and item.markerIcon == icon then
         return
     end
 
     item.markerX, item.markerY, item.showCodes = x, y, showCodes
     item.markerScale = scale
+    item.markerIcon = icon
     local width = markerWidth * scale
     local top = (iconSize + markerTopPadding) * scale
+    item.pinX = width / 2 + iconSize * scale * (icon.tipX - 0.5)
+    item.pinY = top + iconSize * scale * (icon.tipY - markerIcons["regular.down"].tipY)
 
-    -- The destination is the pin tip; reserve the marker above it and the code below.
-    item.target:SetPos(math.floor(x - width / 2), math.floor(y - top))
+    -- Keep the code below the artwork while the chosen pin tip stays on the map point.
+    item.target:SetPos(math.floor(x - item.pinX), math.floor(y - item.pinY))
     item.target:SetSize(width, top + codeHeight)
     item.label:SetPos(0, top)
     item.label:SetSize(width, codeHeight)
@@ -289,10 +309,9 @@ function View:UpdateItem(item, selectedName, showFavourites)
     -- Native favourite shortcut labels identify favourites after each log rebuild.
     local favourite = showFavourites == true and shortcut ~= ""
     if item.icon ~= nil then
-        local images = Plugin.resources.icons.fairy_ring
-        local prefix = row.point.spritePrefix or "fairy_ring_"
-        local state = favourite and "favorite" or selected and "selected" or "regular"
-        local image = images[prefix .. state]
+        local images = markerIcon(row.point).images
+        local state = favourite and "favorited" or selected and "selected" or "unselected"
+        local image = images[state]
         if item.image ~= image then
             setRingSprite(item.icon, image)
             setRingSprite(item.shadow, image)
@@ -394,20 +413,19 @@ function View:Update(rows, selectedName)
 
     for _, item in ipairs(ordered) do
         if item.mapped then
-            -- Grow upward from the pin tip; hitboxes, codes and badges stay stationary.
+            -- Grow around the pin tip; hitboxes, codes and badges stay stationary.
             local scale = item.markerScale
             local size = ((item == hovered or item.selected) and hoveredIconSize or iconSize) * scale
-            -- Anchor every state to the pin itself, not the selected/favourite outline.
-            local tip = 146 / 160
-            local x = (markerWidth * scale - size) / 2
-            local y = (markerTopPadding + iconSize) * scale - size * tip
+            local x = item.pinX - size * item.markerIcon.tipX
+            local y = item.pinY - size * item.markerIcon.tipY
 
-            if item.iconSize ~= size or item.iconY ~= y then
+            if item.iconSize ~= size or item.iconX ~= x or item.iconY ~= y then
                 item.shadow:SetPos(x + 1, y + 1)
                 item.shadow:SetSize(size, size)
                 item.icon:SetPos(x, y)
                 item.icon:SetSize(size, size)
                 item.iconSize = size
+                item.iconX = x
                 item.iconY = y
             end
         else
@@ -428,6 +446,11 @@ function View:Update(rows, selectedName)
         else
             item.tooltip:Hide()
         end
+    end
+
+    -- Markers share the map viewport, so its edge shading can cover their artwork.
+    if self.background.vignette ~= nil then
+        self.background.vignette:MoveToFront()
     end
 
     return hovered

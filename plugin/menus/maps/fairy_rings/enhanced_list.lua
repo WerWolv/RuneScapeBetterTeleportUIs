@@ -535,7 +535,7 @@ function FairyRings:UpdateVisuals()
         return
     end
 
-    local image = Plugin.resources.icons.fairy_ring.fairy_ring_favorite_unselected
+    local image = Plugin.resources.icons.fairy_ring.list_unfavorited
 
     if not image.loaded then
         image:Load()
