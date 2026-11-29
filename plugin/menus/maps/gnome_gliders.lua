@@ -23,46 +23,55 @@ function GnomeGliders:Define()
         background = backgrounds.runescapeSurfaceFull,
         entries = {
             [id.Component.GLIDERMAP__GRANDTREE_BUTTON_ACTIVE_LAYER] = {
+                id = "grandtree",
                 description = descriptions.Location("Grand Tree, Tree Gnome Stronghold"),
                 point = { x = 105, y = 67 },
                 icons = glider(20, 55),
             },
             [id.Component.GLIDERMAP__MOUNTAIN_BUTTON_ACTIVE_LAYER] = {
+                id = "whitewolfmountain",
                 description = descriptions.Location("White Wolf Mountain"),
                 point = { x = 242, y = 93 },
                 icons = glider(65, 50),
             },
             [id.Component.GLIDERMAP__DIGSITE_BUTTON_ACTIVE_LAYER] = {
+                id = "digside",
                 description = descriptions.Location("Digsite"),
                 point = { x = 387, y = 120 },
                 icons = glider(110, 60),
             },
             [id.Component.GLIDERMAP__DESERT_BUTTON_ACTIVE_LAYER] = {
+                id = "alkharid",
                 description = descriptions.Location("North of Al Kharid"),
                 point = { x = 374, y = 163 },
                 icons = glider(155, 55),
             },
             [id.Component.GLIDERMAP__JUNGLE_BUTTON_ACTIVE_LAYER] = {
+                id = "karamja",
                 description = descriptions.Location("Eastern Karamja"),
                 point = { x = 285, y = 232 },
                 icons = glider(200, 50),
             },
             [id.Component.GLIDERMAP__OGRE_BUTTON_ACTIVE_LAYER] = {
+                id = "feldiphills",
                 description = descriptions.Location("Feldip Hills"),
                 point = { x = 155, y = 240 },
                 icons = glider(245, 60),
             },
             [id.Component.GLIDERMAP__TGV_BUTTON_ACTIVE_LAYER] = {
+                id = "treegnomevillage",
                 description = descriptions.Location("Outside of Tree Gnome Village"),
                 point = { x = 129, y = 174 },
                 icons = glider(290, 55),
             },
             [id.Component.GLIDERMAP__ELFCITY_BUTTON_ACTIVE_LAYER] = {
+                id = "prifddinas",
                 description = descriptions.Location("Meilyr Clan, Prifddinas"),
                 point = { x = 72, y = 117 },
                 icons = glider(335, 50),
             },
             [id.Component.GLIDERMAP__ELR1_BUTTON_ACTIVE_LAYER] = {
+                id = "tualeit",
                 description = descriptions.Location("Tuai Leit, The Arc"),
                 anchor = "bottomRight",
                 icons = {

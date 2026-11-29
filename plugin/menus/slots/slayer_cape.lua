@@ -42,6 +42,7 @@ function SlayerCapePage1:Define()
         showTitle = false,
         entries = {
             [id.NPC.BOUNTY_MANDRITH] = {
+                id = "mandrith",
                 hotkey = "1",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = 500,
@@ -52,6 +53,7 @@ function SlayerCapePage1:Define()
                 description = description(95, 120, "Level 55 " .. descriptions.Sprite(id.Sprite.HEADICONS_PK_INTERFACE_7) .. " Wilderness")
             },
             [id.NPC.SLAYER_MASTER_8_DINO_ISLAND] = {
+                id = "laniakea",
                 hotkey = "2",
                 animID = id.Seq.DINO_SLAYER_MASTER_IDLE,
                 viewDistance = distance,
@@ -59,6 +61,7 @@ function SlayerCapePage1:Define()
                 description = description(90, 120, "Xolo City, Anachronia")
             },
             [id.NPC.SLAYER_MASTER_7_IORWERTH] = {
+                id = "morvran",
                 hotkey = "3",
                 animID = id.Seq.ELF_2014_SLAYER_MASTER_IDLE,
                 viewDistance = distance,
@@ -69,6 +72,7 @@ function SlayerCapePage1:Define()
                 description = description(85, 120, "Iorwerth Clan, Prifddinas")
             },
             [id.NPC.SLAYER_MASTER_6_KURADAL] = {
+                id = "kuradal",
                 hotkey = "4",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -76,6 +80,7 @@ function SlayerCapePage1:Define()
                 description = description(75, 110, "Ancient Cavern")
             },
             [id.NPC.SLAYER_MASTER_5_LAPALOK] = {
+                id = "lapalok",
                 hotkey = "5",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -83,6 +88,7 @@ function SlayerCapePage1:Define()
                 description = description(85, 100, "Shilo Village, Karamja")
             },
             [id.NPC.SLAYER_MASTER_5_DURADEL] = {
+                id = "duradel",
                 hotkey = "5",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -90,6 +96,7 @@ function SlayerCapePage1:Define()
                 description = description(85, 100, "Shilo Village, Karamja")
             },
             [id.NPC.SMKI_SUMONA_MULTI] = {
+                id = "sumona",
                 hotkey = "6",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -97,6 +104,7 @@ function SlayerCapePage1:Define()
                 description = description(35, 90, "Pollnivneach, Kharidian Desert")
             },
             [id.NPC.SLAYER_MASTER_4] = {
+                id = "chealdar",
                 hotkey = "7",
                 animID = id.Seq.FAIRYKIT_FAIRY_QUEEN_READY,
                 viewDistance = distance,
@@ -107,6 +115,7 @@ function SlayerCapePage1:Define()
                 description = description(0, 75, "Zanaris")
             },
             [id.NPC.SLAYER_MASTER_2_MAZCHNA] = {
+                id = "mazchna",
                 hotkey = "8",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -114,6 +123,7 @@ function SlayerCapePage1:Define()
                 description = description(0, 50, "Canifis, Morytania")
             },
             [id.NPC.SLAYER_MASTER_2A_FORT_SLAYER] = {
+                id = "raptor",
                 hotkey = "9",
                 animID = id.Seq.SIGHERO_RAPTOR_CASUAL_READY,
                 viewDistance = distance,
@@ -121,6 +131,7 @@ function SlayerCapePage1:Define()
                 description = description(10, 35, "Fort Forinthry")
             },
             ["0. Next page"] = {
+                id = "next",
                 anchor = "bottomRight",
                 nameOverride = "Next",
                 icons = teleportIcons.nextArrow,
@@ -135,6 +146,7 @@ function SlayerCapePage2:Define()
         showTitle = false,
         entries = {
             [id.NPC.SLAYER_MASTER_3] = {
+                id = "vannaka",
                 hotkey = "1",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -142,6 +154,7 @@ function SlayerCapePage2:Define()
                 description = description(0, 30, "Edgeville")
             },
             [id.NPC.SLAYER_MASTER_1A_JACQUELYN] = {
+                id = "jacquelyn",
                 hotkey = "2",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -149,6 +162,7 @@ function SlayerCapePage2:Define()
                 description = description(0, 0, "Lumbridge")
             },
             [id.NPC.SLAYER_MASTER_1_SPRIA] = {
+                id = "spria",
                 hotkey = "3",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -156,6 +170,7 @@ function SlayerCapePage2:Define()
                 description = description(0, 0, "Burthorpe")
             },
             [id.NPC.SLAYER_MASTER_1_TUREAL] = {
+                id = "turael",
                 hotkey = "3",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -163,6 +178,7 @@ function SlayerCapePage2:Define()
                 description = description(0, 0, "Burthorpe")
             },
             ["4. Previous page"] = {
+                id = "back",
                 anchor = "bottomRight",
                 nameOverride = "Next",
                 icons = teleportIcons.nextArrow,

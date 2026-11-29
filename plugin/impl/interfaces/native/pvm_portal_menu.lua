@@ -37,6 +37,7 @@ function PvmPortalMenu:ConfigureDestinations(entries)
             warsRetreat = warsRetreat or picker == 2
         end
         entry.maxGuildOnly = maxGuild and not warsRetreat
+        entry.id = entry.id or ("portal-" .. entry.portalDestinationID)
     end
 end
 

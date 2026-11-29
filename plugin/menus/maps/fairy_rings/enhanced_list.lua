@@ -5,6 +5,7 @@ local cleanup = require("impl/cleanup")
 local TextFieldAutofocus = require("impl/ui/text_field_autofocus")
 local text = require("impl/text")
 local userSettings = require("impl/settings")
+local FairyRingHighlight = require("menus/maps/fairy_rings/highlight")
 local FairyRings = FairyRingMenu:Extend("fairyRings")
 FairyRings.interface = FairyRings
 
@@ -18,6 +19,14 @@ local logColumns = FairyRingMenu.logColumns
 local component = FairyRingMenu.Component
 local plainText = FairyRingMenu.PlainText
 local logRows = FairyRingMenu.ReadLogRows
+
+FairyRings.GetHighlightTargets = FairyRingHighlight.GetTargets
+FairyRings.EndHighlight = FairyRingHighlight.End
+FairyRings.exclusiveHighlights = true
+
+function FairyRings:BeginHighlight(key)
+    return FairyRingHighlight.Begin(self, self.search, key)
+end
 
 function FairyRings:BeginInterface()
     local session = self.session
@@ -183,14 +192,14 @@ function FairyRings:FilterLog()
     local query = text.Trim(plainText(self.search:GetText()))
     local snapshot = session.menu.snapshot
     local content = snapshot.logContent
+    local rows = logRows()
+    session.highlightRows = rows
 
     if query == "" then
         restoreScroll(session)
         session.query = query
         return
     end
-
-    local rows = logRows()
 
     -- Leave unfamiliar or temporarily empty client builds alone rather than hiding the entire log.
     if #rows == 0 then
@@ -289,24 +298,22 @@ function FairyRings:FilterLog()
 
     -- A complete native code selects only that code; names and aliases stay separate.
     for _, row in ipairs(rows) do
-        for _, code in ipairs(row.codes) do
-            if code == codeQuery then
-                exactCode = true
-            end
+        if table.concat(row.codes) == codeQuery then
+            exactCode = true
         end
     end
 
     for order, row in ipairs(rows) do
         row.order = order
 
-        if not exactCode then
+        if exactCode then
+            row.score = table.concat(row.codes) == codeQuery and math.huge or nil
+        else
             row.score = text.FuzzyScore(row.text, query, allowTypos)
-        end
-
-        for _, code in ipairs(row.codes) do
-            if code == codeQuery
-                or not exactCode and codeQuery ~= "" and code:sub(1, #codeQuery) == codeQuery then
-                row.score = math.huge
+            for _, code in ipairs(row.codes) do
+                if codeQuery ~= "" and code:sub(1, #codeQuery) == codeQuery then
+                    row.score = math.huge
+                end
             end
         end
     end

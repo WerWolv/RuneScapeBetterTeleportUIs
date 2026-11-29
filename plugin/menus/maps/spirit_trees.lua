@@ -20,56 +20,68 @@ function SpiritTrees:Define()
         icons = treeIcon(),
         entries = {
             [id.Component.SPIRITTREE2__VILLAGE] = {
+                id = "village",
                 icons = treeIcon("village", 65),
                 point = { x = 136, y = 175 },
             },
             [id.Component.SPIRITTREE2__STRONGHOLD] = {
+                id = "stronghold",
                 icons = treeIcon("stronghold", 65),
                 disabledDescription = descriptions.QuestRequirement("The Grand Tree"),
                 point = { x = 105, y = 80 },
             },
             [id.Component.SPIRITTREE2__OURANIA] = {
+                id = "battlefield",
                 point = { x = 145, y = 134 },
             },
             [id.Component.SPIRITTREE2__GRANDEXCHANGE] = {
+                id = "grandexchange",
                 icons = treeIcon("grand_exchange"),
                 point = { x = 335, y = 79 },
             },
             [id.Component.SPIRITTREE2__MOBILISINGARMIES] = {
+                id = "feldiphills",
                 icons = treeIcon("feldip"),
                 point = { x = 119, y = 260 },
             },
             [id.Component.SPIRITTREE2__PORTSARIM] = {
+                id = "sarim",
                 icons = treeIcon("port_sarim"),
                 disabledDescription = descriptions.LevelRequirement(83, descriptions.SKILL.FARMING),
                 point = { x = 286, y = 147 },
             },
             [id.Component.SPIRITTREE2__ETCETERIA] = {
+                id = "etceteria",
                 icons = treeIcon("etceteria"),
                 disabledDescription = descriptions.LevelRequirement(83, descriptions.SKILL.FARMING),
                 point = { x = 126, y = 25 },
             },
             [id.Component.SPIRITTREE2__BRIMHAVEN] = {
+                id = "brimhaven",
                 icons = treeIcon("brimhaven"),
                 disabledDescription = descriptions.LevelRequirement(83, descriptions.SKILL.FARMING),
                 point = { x = 212, y = 154 },
             },
             [id.Component.SPIRITTREE2__POISONWASTE] = {
+                id = "poisonwaste",
                 icons = treeIcon("poison_waste"),
                 disabledDescription = descriptions.QuestRequirement("The Path of Glouphrie"),
                 point = { x = 80, y = 181 },
             },
             [id.Component.SPIRITTREE2__ELFCITY] = {
+                id = "prifddinas",
                 icons = treeIcon("prifddinas"),
                 disabledDescription = descriptions.QuestRequirement("Plague's End"),
                 point = { x = 72, y = 125 },
             },
             [id.Component.SPIRITTREE2__MANOR_FARM] = {
+                id = "manorfarm",
                 icons = treeIcon("manor_farm"),
                 disabledDescription = descriptions.LevelRequirement(83, descriptions.SKILL.FARMING),
                 point = { x = 180, y = 113 },
             },
             [id.Component.SPIRITTREE2__POH] = {
+                id = "house",
                 nameOverride = "Your house",
                 icons = treeIcon("poh", 80),
                 disabledDescription = descriptions.Text("Needs to be built first")
