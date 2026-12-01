@@ -3,6 +3,7 @@ local Group = require("impl/settings/group")
 local Page = require("impl/settings/page")
 local utils = require("impl/utils")
 local cleanup = require("impl/cleanup")
+local migrations = require("impl/settings/migrations")
 
 local settings = {}
 local eventID = "teleportMapsSettings"
@@ -225,6 +226,7 @@ local function buildSettings(event)
 end
 
 function settings.Start()
+    migrations.Run()
     windowPositions = {}
 
     for _, instance in ipairs(instances) do

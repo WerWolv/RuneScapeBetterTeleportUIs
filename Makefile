@@ -1,13 +1,13 @@
 .DEFAULT_GOAL := all
 
 PACKAGE_NAME    := BetterTeleportUIs
-VERSION         := 1.0.1
-PREVIEW         := 1
 
 BASE_DIR    := $(dir $(abspath $(firstword $(MAKEFILE_LIST))))
 SOURCE_DIR  := $(BASE_DIR)plugin
 BUILD_DIR   := $(BASE_DIR)build
 STAGE_DIR   := $(BUILD_DIR)/package
+VERSION     := $(shell lua -e 'print(dofile("$(SOURCE_DIR)/version.lua").version)')
+PREVIEW     := $(shell lua -e 'print(dofile("$(SOURCE_DIR)/version.lua").wip and 1 or 0)')
 
 SOURCE_FILES := $(shell find $(SOURCE_DIR) -type f)
 PACKAGE_DOCS := $(BASE_DIR)README.md $(BASE_DIR)LICENSE.md
@@ -31,7 +31,7 @@ all:
 $(BUILD_DIR):
 	@mkdir -p "$@"
 
-$(ZIP_FILE):$(SOURCE_FILES) $(PACKAGE_DOCS) $(BASE_DIR)/Makefile | $(BUILD_DIR)
+$(ZIP_FILE): $(SOURCE_FILES) $(PACKAGE_DOCS) $(BASE_DIR)/Makefile | $(BUILD_DIR)
 	@rm -rf "$(STAGE_DIR)"
 	@cp -a "$(SOURCE_DIR)/." "$(STAGE_DIR)/"
 	@jq '."version" = "$(VERSION)"' $(SOURCE_DIR)/plugin.json > $(STAGE_DIR)/plugin.json

@@ -13,12 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: make package
+      - name: Install packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 make jq zip
+
+      - name: Package plugin
+        run: make package
+
       - name: Write release notes
         run: |
           printf 'Latest automated build.\n\nCommit: %s\n\n' "$GITHUB_SHA" > build/release-notes.md
           git log -1 --format=%B >> build/release-notes.md
-      - uses: softprops/action-gh-release@v2
+
+      - name: Upload Pre-release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: prerelease
           name: Pre-release
