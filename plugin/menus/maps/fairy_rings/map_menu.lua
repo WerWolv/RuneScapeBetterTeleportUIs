@@ -162,7 +162,7 @@ function FairyRings:ApplyLayout(layout)
     self.view:Layout(session.left, session.top, layout, sidebarTop)
 
     local selected = component("COMBINATION_DESTINATION")
-    local selectedName = selected and text.Trim(text.StripFormatting(selected.content)):lower() or ""
+    local selectedName = text.Clean(selected and selected.content):lower()
     local hovered = self.view:Update(rows, selectedName)
 
     self.mapLayout:UpdatePointer(self.view, hovered)

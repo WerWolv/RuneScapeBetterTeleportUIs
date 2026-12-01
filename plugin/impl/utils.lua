@@ -4,23 +4,17 @@ function utils.IsFinite(value)
     return type(value) == "number" and value == value and math.abs(value) < math.huge
 end
 
-function utils.DeepCopy(orig)
-    local orig_type = type(orig)
-    local copy
-
-    if orig_type == 'table' then
-        copy = {}
-
-        for orig_key, orig_value in next, orig, nil do
-            copy[utils.DeepCopy(orig_key)] = utils.DeepCopy(orig_value)
-        end
-
-        setmetatable(copy, utils.DeepCopy(getmetatable(orig)))
-    else
-        copy = orig
+function utils.DeepCopy(value)
+    if type(value) ~= "table" then
+        return value
     end
 
-    return copy
+    local copy = {}
+    for key, entry in next, value do
+        copy[utils.DeepCopy(key)] = utils.DeepCopy(entry)
+    end
+
+    return setmetatable(copy, utils.DeepCopy(getmetatable(value)))
 end
 
 function utils.Resize(icon, size)

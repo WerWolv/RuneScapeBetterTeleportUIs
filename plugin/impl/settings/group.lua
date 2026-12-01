@@ -9,22 +9,15 @@ function Group:New(definition, settings)
     return setmetatable({ definition = definition, settings = settings }, self)
 end
 
--- Separate content hosts keep anchored controls inside the group's indented width.
-function Group:Mount(page, y)
+-- Shared heading and host for ordinary settings and the interface-toggle table.
+function Group:CreateView(page, y)
     self.page, self.y = page, y
-
-    if self.definition.fillHeight then
-        page:SetScrollable(false)
-    end
 
     self.view = prettyui.SimpleView.new(page.content, {
         x = 14, y = y, width = -28, widthAnchor = 1, height = 1,
         scrollable = false,
         layout = { padding = 0, startY = 0 },
     })
-
-    local onScrollWheel = ScrollInput.For(page)
-    ScrollInput.For(self.view, 32, onScrollWheel)
 
     local heading = self.view:AddTitle({ text = self.definition.label, height = 24, marginTop = 0, marginBottom = 0 })
 
@@ -38,8 +31,19 @@ function Group:Mount(page, y)
         })
     end
 
-    local contentY = heading.y + heading.height + 4
-    self.contentY = contentY
+    self.contentY = heading.y + heading.height + 4
+end
+
+-- Separate content hosts keep anchored controls inside the group's indented width.
+function Group:Mount(page, y)
+    if self.definition.fillHeight then
+        page:SetScrollable(false)
+    end
+
+    self:CreateView(page, y)
+    local contentY = self.contentY
+    local onScrollWheel = ScrollInput.For(page)
+    ScrollInput.For(self.view, 32, onScrollWheel)
 
     local indent = self.definition.fillHeight and 0 or 20
 

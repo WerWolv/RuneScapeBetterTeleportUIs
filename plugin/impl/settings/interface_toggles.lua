@@ -1,10 +1,10 @@
-local text = require("impl/text")
+local Group = require("impl/settings/group")
 local ScrollInput = require("impl/ui/scroll_input")
 local teleportTooltip = require("impl/ui/teleport_tooltip")
 local cleanup = require("impl/cleanup")
 local constants = require("definitions/constants")
 
-local InterfaceToggles = {}
+local InterfaceToggles = setmetatable({}, { __index = Group })
 InterfaceToggles.__index = InterfaceToggles
 
 local rowHeight = 48
@@ -12,10 +12,6 @@ local rowColours = { 0x171512E8, 0x28241FE8 }
 
 local function canSpawnItems()
     return constants.debugMode and type(ExecuteConsoleCommand) == "function"
-end
-
-function InterfaceToggles:New(definition, settings)
-    return setmetatable({ definition = definition, settings = settings }, self)
 end
 
 function InterfaceToggles:CreateItemSlot(parent, setting, list)
@@ -41,28 +37,8 @@ end
 
 -- This widget owns the table, item slots, toggles and cogs; settings keep their saved keys.
 function InterfaceToggles:Mount(page, y, openDetails)
-    self.page, self.y = page, y
-
     page:SetScrollable(false)
-    self.view = prettyui.SimpleView.new(page.content, {
-        x = 14, y = y, width = -28, widthAnchor = 1, height = 1,
-        scrollable = false,
-        layout = { padding = 0, startY = 0 },
-    })
-
-    local heading = self.view:AddTitle({ text = self.definition.label, height = 24, marginTop = 0, marginBottom = 0 })
-
-    if not text.IsBlank(self.definition.description) then
-        heading = self.view:AddText({
-            text = self.definition.description,
-            font = id.Font.MUSEO_SANS_11PT_REGULAR,
-            colour = 0xAFA79AFF,
-            shadowed = false,
-            marginBottom = 0,
-        })
-    end
-
-    self.contentY = heading.y + heading.height + 4
+    self:CreateView(page, y)
 
     local entries = {}
 

@@ -2,8 +2,16 @@ local StringSetting = require("impl/settings/string")
 local aliases = require("menus/maps/fairy_rings/fairy_ring_aliases")
 local text = require("impl/text")
 local ScrollInput = require("impl/ui/scroll_input")
+local cleanup = require("impl/cleanup")
 
 local FairyRingAliases = StringSetting:Extend()
+
+local function clearButtons(editor)
+    for index = 1, #editor.buttons do
+        cleanup.Release(editor.buttons, index)
+    end
+    editor.buttons = {}
+end
 
 function FairyRingAliases:CreateControl(host)
     self:AddLabel(host)
@@ -25,7 +33,9 @@ function FairyRingAliases:CreateControl(host)
         width = -206,
         widthAnchor = 1,
         onChange = function()
-            self:UpdateRegisterButton()
+            if self.control == editor and not editor.closed then
+                self:UpdateRegisterButton()
+            end
         end,
     })
 
@@ -41,12 +51,16 @@ function FairyRingAliases:CreateControl(host)
         xAnchor = 1,
         width = 100,
         onChange = function()
-            self:UpdateRegisterButton()
+            if self.control == editor and not editor.closed then
+                self:UpdateRegisterButton()
+            end
         end,
     })
 
     editor.register = host:AddSimpleButton(id.Sprite.RS3_ICON_ADDITIONAL_50PX_2, function()
-        self:RegisterAlias()
+        if self.control == editor and not editor.closed then
+            self:RegisterAlias()
+        end
     end, {
         inline = true, x = -44, xAnchor = 1, width = 30, height = 30,
         iconSize = 22, disabled = true
@@ -69,11 +83,13 @@ function FairyRingAliases:CreateControl(host)
     local destroyButton = editor.register.Destroy
 
     editor.register.Destroy = function(button)
-        if editor.errorTooltip then
-            editor.errorTooltip:Destroy()
+        if editor.registerDestroyed then
+            return
         end
 
-        editor.errorTarget:Destroy()
+        editor.registerDestroyed, editor.closed = true, true
+        cleanup.Release(editor, "errorTooltip")
+        cleanup.Release(editor, "errorTarget")
         destroyButton(button)
     end
 
@@ -85,14 +101,21 @@ function FairyRingAliases:CreateControl(host)
     editor.onScrollWheel = ScrollInput.For(list, 30, ScrollInput.For(host))
 
     list.root:Subscribe(ui.Hook.ONRESIZE, function()
-        list:SetScrollPosition(list.scrollY)
+        if not editor.closed then
+            list:SetScrollPosition(list.scrollY)
+        end
     end)
 
     -- Release PrettyUI button state before the list destroys its native row layers.
     local destroy = list.Destroy
 
     list.Destroy = function(control)
-        self:ClearButtons()
+        if editor.listDestroyed then
+            return
+        end
+
+        editor.listDestroyed, editor.closed = true, true
+        clearButtons(editor)
         destroy(control)
     end
 
@@ -117,6 +140,10 @@ end
 
 function FairyRingAliases:UpdateRegisterButton()
     local editor = self.control
+    if editor == nil or editor.closed then
+        return
+    end
+
     local name = text.Clean(editor.field:GetText())
     local code = editor.codes[editor.destination:GetSelectedID()]
     local message = self:GetAliasError(name, code)
@@ -135,11 +162,7 @@ function FairyRingAliases:UpdateRegisterButton()
         editor.errorTarget.hidden = false
         editor.errorTarget:MoveToFront()
     else
-        if editor.errorTooltip then
-            editor.errorTooltip:Destroy()
-        end
-
-        editor.errorTooltip = nil
+        cleanup.Release(editor, "errorTooltip")
         editor.errorTarget.hidden = true
     end
 end
@@ -167,14 +190,6 @@ function FairyRingAliases:RemoveAlias(code, index)
     self:Set(aliases.Serialize(self.control.entries))
 end
 
-function FairyRingAliases:ClearButtons()
-    for _, button in ipairs(self.control.buttons) do
-        button:Destroy()
-    end
-
-    self.control.buttons = {}
-end
-
 function FairyRingAliases:UpdateControl()
     local editor = self.control
     editor.entries = aliases.Parse(self.value)
@@ -195,7 +210,7 @@ function FairyRingAliases:UpdateControl()
         return a.label:lower() < b.label:lower()
     end)
 
-    self:ClearButtons()
+    clearButtons(editor)
     editor.list:SetEntries(rows)
 
     for index, row in ipairs(editor.list.rows) do
@@ -208,7 +223,9 @@ function FairyRingAliases:UpdateControl()
         }).clickthrough = true
 
         local button = prettyui.SpriteButton.new(row.root, "TRASH", function()
-            self:RemoveAlias(entry.code, entry.index)
+            if self.control == editor and not editor.closed then
+                self:RemoveAlias(entry.code, entry.index)
+            end
         end, {
             x = -30, y = 3, xAnchor = 1, width = 24, height = 24,
         })

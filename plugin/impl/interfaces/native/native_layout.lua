@@ -93,29 +93,11 @@ local function trackedEntry(layout, control)
     return entry
 end
 
-local function record(context, control, field, previous, current)
+local function recordChange(layout, control, field, previous, current)
     if previous == current then
         return
     end
 
-    local entry
-
-    while context ~= nil do
-        entry = trackedEntry(context.layout, control)
-
-        if entry ~= nil then
-            break
-        end
-
-        context = context.parent
-    end
-
-    if context == nil then
-        return
-    end
-
-    local layout = context.layout
-    control = entry.control
     local change = layout.changes[control]
 
     if change == nil then
@@ -126,11 +108,27 @@ local function record(context, control, field, previous, current)
         layout.changes[control] = change
     end
 
+    -- A client update between passes becomes the new value to restore.
     if change.applied[field] == nil or change.applied[field] ~= previous then
         change.original[field] = previous
     end
 
     change.applied[field] = current
+end
+
+local function record(context, control, field, previous, current)
+    if previous == current then
+        return
+    end
+
+    while context ~= nil do
+        local entry = trackedEntry(context.layout, control)
+        if entry ~= nil then
+            recordChange(context.layout, entry.control, field, previous, current)
+            return
+        end
+        context = context.parent
+    end
 end
 
 -- Write-through tracking avoids two complete UI snapshots on every Draw. Only
@@ -280,24 +278,7 @@ function NativeLayout:Apply(callback)
 
         if previous ~= nil and readable then
             for field, value in pairs(current) do
-                if previous[field] ~= value then
-                    local change = self.changes[control]
-
-                    if change == nil then
-                        change = {
-                            original = {},
-                            applied = {},
-                        }
-                        self.changes[control] = change
-                    end
-
-                    -- A client update between passes becomes the new value to restore.
-                    if change.applied[field] == nil or change.applied[field] ~= previous[field] then
-                        change.original[field] = previous[field]
-                    end
-
-                    change.applied[field] = value
-                end
+                recordChange(self, control, field, previous[field], value)
             end
         end
     end

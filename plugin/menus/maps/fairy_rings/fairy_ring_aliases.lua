@@ -12,7 +12,8 @@ function aliases.Parse(value)
         if code ~= nil then
             result[code] = result[code] or {}
 
-            for name in names:gmatch("[^,]+") do
+            for rawName in names:gmatch("[^,]+") do
+                local name = rawName
                 if escaped then
                     name = name:gsub("%%(%x%x)", function(hex)
                         return string.char(tonumber(hex, 16))
