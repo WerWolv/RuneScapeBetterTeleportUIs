@@ -1,42 +1,14 @@
 local placement = require("impl/map_label_layout")
-local components = require("impl/ui/components")
+local OutcropTextBox = require("impl/ui/outcrop_text_box")
 local cleanup = require("impl/cleanup")
 
 local MapLabels = {}
 MapLabels.__index = MapLabels
 MapLabels.expansionPadding = 6
-local paddingX, paddingY, shadowSize = 6, 3, 2
-
-local function framedLabel(parent)
-    local root = prettyui.NewComponent(ui.Layer, parent)
-    root.clickthrough = true
-
-    local shadow = prettyui.NewComponent(ui.Rectangle, root)
-    shadow:SetPos(shadowSize, shadowSize)
-    shadow:SetSize(-shadowSize, -shadowSize, 1, 1)
-    shadow.fill = true
-    shadow.rgba = 0x00000080
-    shadow.clickthrough = true
-
-    local background = prettyui.NewComponent(ui.Sprite, root)
-    background:SetSize(-shadowSize, -shadowSize, 1, 1)
-    background.spriteID = id.Sprite.RS3_MODAL_WINDOW_CONTENT_TILE
-    background.isTiling = true
-    background.clickthrough = true
-
-    local border = prettyui.NewComponent(ui.Rectangle, root)
-    border:SetSize(-shadowSize, -shadowSize, 1, 1)
-    border.fill = false
-    border.outlineThickness = 1
-    border.rgba = 0x897952FF
-    border.clickthrough = true
-
-    local text = components.CenteredLabel(root, id.Font.MUSEO_SANS_13PT_REGULAR)
-    text:SetPos(paddingX, paddingY)
-    text:SetSize(-paddingX * 2 - shadowSize, -paddingY * 2 - shadowSize, 1, 1)
-    text.rgba = 0xFFE3A3FF
-    return { control = root, text = text, background = background, border = border, shadow = shadow }
-end
+local paddingX, paddingY = 6, 3
+local pointerHeight = OutcropTextBox.pointerHeight
+local shadowSize = OutcropTextBox.shadowSize
+local pointerSides = { "top", "left", "right", "bottom" }
 
 function MapLabels.New(parent)
     return setmetatable({
@@ -70,6 +42,12 @@ function MapLabels:Hide()
     end
 end
 
+function MapLabels:IsVisible(key)
+    local label = self.labels[key]
+    return self.root ~= nil and not self.root.hidden
+        and label ~= nil and not label.root.hidden
+end
+
 -- Keep words intact, including UTF-8 names. Each alternative includes the frame.
 function MapLabels:Measure(value)
     local name = (value or ""):gsub("<br%s*/?>", " "):gsub("[\r\n]", " ")
@@ -91,6 +69,8 @@ function MapLabels:Measure(value)
             content = content, lines = #lines,
             width = width + paddingX * 2 + shadowSize,
             height = lineHeight + (#lines - 1) * font.baseline + paddingY * 2 + shadowSize,
+            pointerHeight = pointerHeight, shadowSize = shadowSize,
+            pointerOverlap = 8,
         }
     end
     add({ name })
@@ -180,39 +160,36 @@ function MapLabels:Update(items, obstacles, width, height, edgePadding)
         if rect then
             local label = self.labels[item.key]
             if label == nil then
-                label = framedLabel(self.root)
+                label = OutcropTextBox.New(self.root, {
+                    paddingX = paddingX, paddingY = paddingY, pointerHeight = pointerHeight,
+                })
                 self.labels[item.key] = label
             end
             if label.variant ~= rect.variant then
                 label.variant, label.name = rect.variant, item.name
-                label.text.content = rect.variant.content
-                label.text.maxLines = rect.variant.lines
+                label:SetText(rect.variant.content)
+                label.label.maxLines = rect.variant.lines
+            end
+            label:SetPointerSide(pointerSides[rect.direction])
+            if label.width ~= rect.width or label.height ~= rect.height then
                 label.width, label.height = rect.width, rect.height
-                label.control:SetSize(label.width, label.height)
+                label.root:SetSize(label.width, label.height)
             end
-            local alpha = item.alpha or 1
-            if label.alpha ~= alpha then
-                -- Layers do not propagate opacity to their drawable children.
-                label.text.alpha = alpha
-                label.background.alpha = alpha
-                label.border.alpha = alpha
-                label.shadow.alpha = alpha * 0.5
-                label.alpha = alpha
-            end
+            label:SetAlpha(item.alpha or 1)
             active[item.key] = true
-            label.control.hidden = false
+            label.root.hidden = false
             if label.x ~= rect.x or label.y ~= rect.y then
-                label.control:SetPos(rect.x, rect.y)
+                label.root:SetPos(rect.x, rect.y)
                 label.x, label.y = rect.x, rect.y
             end
         elseif self.labels[item.key] then
             active[item.key] = true
-            self.labels[item.key].control.hidden = true
+            self.labels[item.key].root.hidden = true
         end
     end
     for key, label in pairs(self.labels) do
         if not active[key] then
-            label.control:Destroy()
+            label:Destroy()
             self.labels[key] = nil
         end
     end

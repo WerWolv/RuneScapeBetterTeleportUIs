@@ -60,6 +60,23 @@ function MapMenu:BeginVisuals()
     end
 end
 
+function MapMenu:AttachTooltip(row, target)
+    self.interface.AttachTooltip(self, row, target)
+    local tooltip = self.session.tooltips[row.name]
+    local show = tooltip.Show
+    local menu = self
+
+    -- Gate native hover callbacks as well as the menu's per-frame Show call.
+    -- Hidden/collision-culled labels still need their name-only tooltip.
+    function tooltip.Show(control)
+        if menu.nameLabels and menu.nameLabels:IsVisible(row.name)
+            and text.IsBlank(menu:GetDescription(row)) then
+            return control:Hide()
+        end
+        return show(control)
+    end
+end
+
 -- Supply the header's minimum width to the crop, then scale uniformly within the host.
 function MapMenu:CalculateLayout(reservedWidth)
     local session = self.session

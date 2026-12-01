@@ -1,5 +1,4 @@
 local layout = {}
-local gap = 0
 
 local function overlap(a, b)
     return math.max(0, math.min(a.x + a.width, b.x + b.width) - math.max(a.x, b.x))
@@ -13,15 +12,29 @@ end
 local function candidate(item, direction, variant)
     local anchor = item.anchor
     local width, height = variant.width, variant.height
+    local pointer = variant.pointerHeight or 0
+    local gap = -math.min(pointer, variant.pointerOverlap or 0)
+    if direction == 1 or direction == 4 then
+        height = height + pointer
+    else
+        width = width + pointer
+    end
     local x = anchor.x + (anchor.width - width) / 2
     local y = anchor.y + (anchor.height - height) / 2
+    -- The shadow occupies only the bottom/right edges. Centre the pointer's
+    -- panel rather than the full shadow-inclusive rectangle on the icon.
+    local shadow = (variant.shadowSize or 0) / 2
     if direction == 1 then
+        x = x + shadow
         y = anchor.y + anchor.height + gap
     elseif direction == 2 then
         x = anchor.x + anchor.width + gap
+        y = y + shadow
     elseif direction == 3 then
         x = anchor.x - width - gap
+        y = y + shadow
     else
+        x = x + shadow
         y = anchor.y - height - gap
     end
     -- Snap away from the icon. Rounding a fractional bottom/right edge down
@@ -63,7 +76,9 @@ local function place(items, obstacles, width, height, margins, allowWrap, unifor
                 local outside = rect.width * rect.height - overlap(rect, viewport)
                 rect.conflicts, rect.area = outside > 0 and 1 or 0, outside
                 for _, obstacle in ipairs(fixed) do
-                    local area = overlap(rect, obstacle)
+                    -- The pointer may overlap its own icon's reserved bounds;
+                    -- the panel stays outside it and other icons remain obstacles.
+                    local area = obstacle ~= item.anchor and overlap(rect, obstacle) or 0
                     if area > 0 then
                         rect.conflicts, rect.area = rect.conflicts + 1, rect.area + area
                     end
@@ -229,7 +244,7 @@ function layout.Place(items, obstacles, width, height, margins, allowWrap, unifo
                 local rect = candidate(item, direction, original)
                 local fits = overlap(rect, viewport) == rect.width * rect.height
                 for _, obstacle in ipairs(fixed) do
-                    fits = fits and overlap(rect, obstacle) == 0
+                    fits = fits and (obstacle == item.anchor or overlap(rect, obstacle) == 0)
                 end
                 for other = 1, #items do
                     if other ~= index and wrapped[other] then
