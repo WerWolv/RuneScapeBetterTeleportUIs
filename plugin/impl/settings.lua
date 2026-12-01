@@ -14,6 +14,7 @@ local builtins = {
     boolean = "impl/settings/boolean",
     number = "impl/settings/number",
     string = "impl/settings/string",
+    choice = "impl/settings/choice",
     label  = "impl/settings/label"
 }
 
