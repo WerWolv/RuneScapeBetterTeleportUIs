@@ -11,6 +11,7 @@ local instances, byKey = {}, {}
 local pages = {}
 local windowPositions = {}
 local view, parent
+local debugVisible = false
 local builtins = {
     boolean = "impl/settings/boolean",
     number = "impl/settings/number",
@@ -168,16 +169,18 @@ local function mountSettings(event)
     local tabs, tabIndexes, tabGroups = {}, {}, {}
 
     for _, group in ipairs(groups) do
-        local tab = group.definition.tab
+        if not group.definition.debugOnly or debugVisible then
+            local tab = group.definition.tab
 
-        if tabIndexes[tab] == nil then
-            tabs[#tabs + 1] = tab
-            tabIndexes[tab] = #tabs
-            tabGroups[#tabs] = {}
+            if tabIndexes[tab] == nil then
+                tabs[#tabs + 1] = tab
+                tabIndexes[tab] = #tabs
+                tabGroups[#tabs] = {}
+            end
+
+            local children = tabGroups[tabIndexes[tab]]
+            children[#children + 1] = group
         end
-
-        local children = tabGroups[tabIndexes[tab]]
-        children[#children + 1] = group
     end
 
     view = prettyui.Tabs.new(parent, tabs, {
@@ -216,6 +219,8 @@ local function mountSettings(event)
 end
 
 local function buildSettings(event)
+    -- Shift-opening settings reveals developer controls until the plugin reloads.
+    debugVisible = debugVisible or Keyboard.IsShiftDown()
     clearView()
     local ok, message = pcall(mountSettings, event)
 
@@ -228,6 +233,7 @@ end
 function settings.Start()
     migrations.Run()
     windowPositions = {}
+    debugVisible = false
 
     for _, instance in ipairs(instances) do
         instance:Load()

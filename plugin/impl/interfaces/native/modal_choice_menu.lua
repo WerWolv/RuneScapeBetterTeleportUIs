@@ -11,6 +11,7 @@ local ContentLayer = require("impl/ui/content_layer")
 local text = require("impl/text")
 local utils = require("impl/utils")
 local settings = require("impl/settings")
+local optionDump = require("impl/interfaces/native/option_dump")
 
 local ModalChoiceMenu = TeleportMenu:Extend()
 ModalChoiceMenu.interface = ModalChoiceMenu
@@ -18,6 +19,7 @@ ModalChoiceMenu.interfaceName = "MODAL_CHOICE (" .. id.Interface.MODAL_CHOICE ..
 ModalChoiceMenu.supportsOriginalUI = true
 ModalChoiceMenu.nativeInterface = {
     trackedLayout = true,
+    dumpOptions = true,
     id = id.Interface.MODAL_CHOICE,
     prefix = "MODAL_CHOICE__",
     window = "MODAL_DIALOG_WINDOW",
@@ -97,6 +99,11 @@ function ModalChoiceMenu:ReadInterface()
     local window = component(self, native.window)
     local content = component(self, native.content)
 
+    if native.dumpOptions and (window == nil or not window.visibleGlobal
+        or not settings.Get("debugDumpInterfaceOptions")) then
+        optionDump.Update(self, nil)
+    end
+
     if window == nil or not window.visibleGlobal then
         self:ReportMatch(nil)
 
@@ -165,6 +172,10 @@ function ModalChoiceMenu:ReadInterface()
 
     local title = titleComponent(self)
     local prompt = title ~= nil and title.type == ui.ComponentType.LABEL and text.Clean(title.content) or nil
+
+    if native.dumpOptions then
+        optionDump.Update(self, rows, prompt)
+    end
 
     return {
         window = window,

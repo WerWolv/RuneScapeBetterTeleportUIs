@@ -7,6 +7,7 @@ ChoiceV2Menu.interface = ChoiceV2Menu
 ChoiceV2Menu.interfaceName = "CHOICE_V2 (" .. id.Interface.CHOICE_V2 .. ")"
 ChoiceV2Menu.nativeInterface = {
     trackedLayout = true,
+    dumpOptions = true,
     -- Native message-window dragging also saves the chat-box placement.
     independentDrag = true,
     id = id.Interface.CHOICE_V2,

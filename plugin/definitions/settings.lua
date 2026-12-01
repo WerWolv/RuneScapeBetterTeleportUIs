@@ -172,4 +172,25 @@ return {
         widget = "impl/settings/interface_toggles",
         settings = interfaces,
     },
+    {
+        tab = "Debug",
+        debugOnly = true,
+        label = "Diagnostics",
+        settings = {
+            {
+                key = "debugMatching",
+                type = "boolean",
+                label = "Debug interface matching",
+                description = "Logs why an open interface was not matched.",
+                default = false,
+            },
+            {
+                key = "debugDumpInterfaceOptions",
+                type = "boolean",
+                label = "Dump interface options",
+                description = "Logs interface options as Lua translation mappings.",
+                default = false,
+            },
+        },
+    },
 }

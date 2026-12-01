@@ -1,5 +1,5 @@
 local matcher = require("impl/destination_matcher")
-local constants = require("definitions/constants")
+local settings = require("impl/settings")
 local log = require("impl/log")
 local cleanup = require("impl/cleanup")
 
@@ -359,7 +359,7 @@ end
 
 -- Include the interface in each diagnostic so distinct interfaces remain distinguishable.
 function TeleportMenu:ReportMatch(lines)
-    if not constants.debugMatching or lines == nil then
+    if not settings.Get("debugMatching") or lines == nil then
         return
     end
 

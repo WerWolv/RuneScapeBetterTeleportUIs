@@ -1,6 +1,5 @@
 local registry = require("menus/registry")
 local matcher = require("impl/destination_matcher")
-local constants = require("definitions/constants")
 local userSettings = require("impl/settings")
 local MenuUIToggle = require("impl/ui/menu_ui_toggle")
 local log = require("impl/log")
@@ -79,6 +78,7 @@ local function selectMenu(entry, snapshot)
 
     local winner, match
     local matches, failures = {}, {}
+    local debugMatching = userSettings.Get("debugMatching")
 
     for _, menu in ipairs(menus) do
         local candidate, reason = menu:Match(snapshot)
@@ -88,11 +88,11 @@ local function selectMenu(entry, snapshot)
                 winner, match = menu, candidate
             end
 
-            if constants.debugMatching then
+            if debugMatching then
                 matches[#matches + 1] = menu.key .. " (" .. #snapshot.nativeRows .. " matches, "
                     .. candidate.unusedEntries .. " unused entries)"
             end
-        elseif constants.debugMatching then
+        elseif debugMatching then
             failures[#failures + 1] = "  " .. menu.key .. ": " .. reason
         end
     end
@@ -106,7 +106,7 @@ local function selectMenu(entry, snapshot)
         else
             interface:ReportMatch(nil)
         end
-    elseif constants.debugMatching then
+    elseif debugMatching then
         local lines = {
             "Not matched: no menu matched every visible option.",
             "Current options (after removing formatting tags and outer whitespace):"
