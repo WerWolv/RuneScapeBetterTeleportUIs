@@ -1,5 +1,5 @@
 -- Groups are listed in UI order within their tab. Setting keys are persistent; keep them stable.
--- Built-in types: boolean, number (min/max/step), string, label. Custom types use a module path.
+-- Built-in types: boolean, number (min/max/step), string, choice, label. Custom types use a module path.
 -- A group's widget can replace the standard group renderer with a custom module.
 -- Interface rows can declare details = { groups... } to open a cog-wheel subpage.
 -- dependsOn = "<boolean key>" indents a setting and disables it while its parent is off.
@@ -9,11 +9,16 @@ local interfaceSettings = {
             label = "Interface",
             settings = {
                 {
-                    key = "showTirannwnQuiverChargesOnGem",
-                    type = "boolean",
-                    label = "Show remaining death altar teleports on gem",
-                    description = "Remove the bottom text box and moves the remaining number of teleports to the gem",
-                    default = true,
+                    key = "tirannwnQuiverChargesDisplay",
+                    type = "choice",
+                    label = "Death altar teleport count display",
+                    description = "How the number of remaining teleports should be displayed in the interface",
+                    choices = {
+                        { value = "default", label = "Bottom left text box (game default)" },
+                        { value = "gem", label = "On gem" },
+                        { value = "textbox", label = "Textbox above gem" },
+                    },
+                    default = "textbox",
                 },
             },
         },

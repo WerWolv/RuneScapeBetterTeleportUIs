@@ -6,6 +6,7 @@ local NativeLayout = require("impl/interfaces/native/native_layout")
 local cleanup = require("impl/cleanup")
 local settings = require("impl/settings")
 local TargetHighlight = require("impl/ui/target_highlight")
+local OutcropTextBox = require("impl/ui/outcrop_text_box")
 local TirannwnQuiver = AtelfTeleportsMenu:Extend("tirannwnQuiver")
 
 function TirannwnQuiver:Define()
@@ -91,6 +92,7 @@ function TirannwnQuiver:BeginVisuals()
     text.hidden = true
 
     session.chargesText = text
+    session.chargesBox = OutcropTextBox.New(parent, { maxLines = 2 })
 end
 
 function TirannwnQuiver:UpdateVisuals()
@@ -123,9 +125,12 @@ function TirannwnQuiver:UpdateCharges()
     session.deathLayout:Restore()
 
     local icon = session.deathDisabledIcon
-    if not settings.Get("showTirannwnQuiverChargesOnGem") then
-        text.hidden = true
-        icon.hidden = true
+    local box = session.chargesBox
+    text.hidden = true
+    icon.hidden = true
+    box:Hide()
+    local display = settings.Get("tirannwnQuiverChargesDisplay")
+    if display == "default" then
         return
     end
 
@@ -136,14 +141,13 @@ function TirannwnQuiver:UpdateCharges()
     local exhausted = tonumber(count) == 0
     local visible = button.visibleGlobal and count ~= nil
 
-    text.content = not exhausted and count or ""
-    text.hidden = not visible or exhausted
-    icon.hidden = not visible or not exhausted
-    -- Replace recognized charge information with a count or the exhausted icon.
+    if not visible then
+        return
+    end
+
+    -- Custom displays replace recognized native charge text and block exhausted teleports.
     session.deathLayout:Apply(function()
-        if visible then
-            session.chargesHolder.hidden = true
-        end
+        session.chargesHolder.hidden = true
 
         if exhausted then
             button.enabled = false
@@ -152,21 +156,28 @@ function TirannwnQuiver:UpdateCharges()
         end
     end)
 
-    if not visible then
-        return
-    end
-
     local position = button.xyGlobal
     local parentPosition = text.parent.xyGlobal
 
     if exhausted then
+        icon.hidden = false
         icon:SetPos(position.x - parentPosition.x, position.y - parentPosition.y)
         icon:SetSize(button.width, button.height)
         icon:MoveToFront()
+    end
+
+    if display == "textbox" then
+        box:ShowAbove(button, "<col=ffffff>" .. count .. "</col> teleports<br>remaining")
+        return
+    end
+
+    if exhausted then
         return
     end
 
     -- Centre the count along the bottom of the button.
+    text.content = count
+    text.hidden = false
     text:SetPos(
         position.x - parentPosition.x + (button.width - 52) / 2,
         position.y - parentPosition.y + (button.height - 32) / 2
@@ -207,6 +218,7 @@ function TirannwnQuiver:ReleaseVisuals()
 
         self.session.hotkeys = nil
         cleanup.Release(self.session, "chargesText")
+        cleanup.Release(self.session, "chargesBox")
     end
 end
 
