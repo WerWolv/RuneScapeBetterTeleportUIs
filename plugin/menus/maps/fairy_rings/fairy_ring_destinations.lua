@@ -16,11 +16,11 @@ return {
     AKP = { x = 575, y = 275, icon = "special.poh", size = 80, hotkeyOffset = { x = 25, y = -25 } }, -- Your House
     ALP = { x = 130, y = 218 }, -- Gu'Tanoth
     ALR = { x = 314, y = 50  }, -- Abyss
-    ALQ = { x = 455, y = 86  }, -- Haunted Woods
+    ALQ = { x = 457, y = 86  }, -- Haunted Woods
     ALS = { x = 179, y = 90  }, -- McGrubor's Wood
     BIP = { x = 398, y = 133 }, -- Polypore Dungeon island
     BIQ = { x = 353, y = 205 }, -- Kalphite Hive
-    BIS = { x = 177, y = 139 }, -- Ardougne zoo
+    BIS = { x = 177, y = 137 }, -- Ardougne zoo
     BJP = { x = 380, y = 72  }, -- Fort Forinthry
     BJS = { x = 0,   y = 188, icon = "regular.left" }, -- Lost Grove
     BJQ = { x = 141, y = 83  }, -- Ancient cavern
@@ -41,7 +41,7 @@ return {
     CLS = { x = 189, y = 202 }, -- Hazelmere's island
     DIS = { x = 308, y = 189 }, -- Wizards' Tower
     DIP = { x = 497, y = 248 }, -- Mos Le'Harmless
-    DJP = { x = 177, y = 163 }, -- Tower of Life
+    DJP = { x = 177, y = 166 }, -- Tower of Life
     DJR = { x = 189, y = 59  }, -- West of Sinclair Mansion
     DJS = { x = 33,  y = 115 }, -- Amlodd district
     DKP = { x = 255, y = 200 }, -- North of Ship Yard
@@ -51,6 +51,6 @@ return {
     DLQ = { x = 404, y = 225 }, -- North of Nardah
     DLR = { x = 55,  y = 203 }, -- Poison Waste
     DLP = { x = 616, y = 115, hotkeyOffset = { x = -10, y = -20 } }, -- Havenhythe, Amberfell
-    DLS = { x = 437, y = 98  }, -- Myreque Hideout,
+    DLS = { x = 440, y = 98  }, -- Myreque Hideout,
     DIQ = { x = 629, y = 157, icon = "regular.right", hotkeyOffset = { x = -10, y = -20 } }, -- Fenmoor
 }

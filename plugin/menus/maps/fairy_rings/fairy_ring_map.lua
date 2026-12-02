@@ -264,6 +264,7 @@ function View:LayoutMarker(item, showCodes)
     item.target:SetSize(width, top + codeHeight)
     item.label:SetPos(0, top)
     item.label:SetSize(width, codeHeight)
+    item.label.rgba = 0xE0F0F0FF
     item.label.content = row.code
     item.label.hidden = not showCodes
 end
@@ -288,7 +289,17 @@ function View:LayoutListRow(item, index, showCodes, showFavourites)
     target:SetSize(width, height)
     item.label:SetPos(10, 5)
     item.label:SetSize(math.max(1, target.width - 10 - math.max(20, badgeSpace)), 17)
-    item.label.content = row.code:gsub("(%a)(%a)(%a)", "%1 %2 %3"):gsub("%-", "      ")
+    local codeIndex = 0
+    item.label.content = row.code:gsub("(%a)(%a)(%a)", function(first, middle, last)
+        codeIndex = codeIndex + 1
+        local code = first .. " " .. middle .. " " .. last
+        if #row.codes > 1 then
+            -- Clicking a multi-code route selects its final combination.
+            local colour = codeIndex == #row.codes and "ffffff" or "958175"
+            return "<col=" .. colour .. ">" .. code .. "</col>"
+        end
+        return code
+    end):gsub("%-", "   ")
     item.label.hidden = not showCodes
     item.name:SetPos(10, showCodes and 23 or 4)
     item.name:SetSize(math.max(1, target.width - 10 - math.max(10, badgeSpace)), 18)
