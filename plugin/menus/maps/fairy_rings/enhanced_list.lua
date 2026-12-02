@@ -6,6 +6,7 @@ local TextFieldAutofocus = require("impl/ui/text_field_autofocus")
 local text = require("impl/text")
 local userSettings = require("impl/settings")
 local FairyRingHighlight = require("menus/maps/fairy_rings/highlight")
+local Search = require("menus/maps/fairy_rings/search")
 local FairyRings = FairyRingMenu:Extend("fairyRings")
 FairyRings.interface = FairyRings
 
@@ -288,30 +289,11 @@ function FairyRings:FilterLog()
 
     gap = gap or 0
 
-    local codeQuery = query:gsub("[%s%-]", "")
-    local exactCode = false
-    local allowTypos = userSettings.Get("fuzzyFairyRingSearch")
-
-    -- A complete native code selects only that code; names and aliases stay separate.
-    for _, row in ipairs(rows) do
-        if table.concat(row.codes) == codeQuery then
-            exactCode = true
-        end
-    end
-
+    session.searchMatcher = session.searchMatcher or Search.New()
+    local scores = session.searchMatcher:Update(rows, query, userSettings.Get("fuzzyFairyRingSearch"))
     for order, row in ipairs(rows) do
         row.order = order
-
-        if exactCode then
-            row.score = table.concat(row.codes) == codeQuery and math.huge or nil
-        else
-            row.score = text.FuzzyScore(row.text, query, allowTypos)
-            for _, code in ipairs(row.codes) do
-                if codeQuery ~= "" and code:sub(1, #codeQuery) == codeQuery then
-                    row.score = math.huge
-                end
-            end
-        end
+        row.score = scores[order]
     end
 
     table.sort(rows, function(a, b)
@@ -325,10 +307,10 @@ function FairyRings:FilterLog()
     local nextY, bottom, visibleRows = 0, 0, 0
     local height
 
-    session.filteredLayout:Apply(function()
+    session.filteredLayout:Track(function()
         -- Do not leave labels floating over an unrelated result if no star could be identified.
         for _, control in ipairs(unassignedNumbers) do
-            control.hidden = true
+            NativeLayout.Set(control, "hidden", true)
         end
 
         for _, row in ipairs(rows) do
@@ -337,20 +319,20 @@ function FairyRings:FilterLog()
             for _, control in ipairs(row.controls) do
                 if matches then
                     local position = control.position
-                    control.position = ui.Pos.new(
+                    NativeLayout.SetPos(control,
                         position.x, position.y + nextY - row.top,
                         position.xParentPc, position.yParentPc,
                         position.xSelfPc, position.ySelfPc
                     )
                 else
-                    control.hidden = true
+                    NativeLayout.Set(control, "hidden", true)
                 end
             end
 
             if matches then
                 local stripe = stripes[visibleRows % #stripes + 1]
-                row.background.rgb = stripe.rgb
-                row.background.alpha = stripe.alpha
+                NativeLayout.Set(row.background, "rgb", stripe.rgb)
+                NativeLayout.Set(row.background, "alpha", stripe.alpha)
                 visibleRows = visibleRows + 1
 
                 bottom = nextY + row.height
@@ -361,7 +343,8 @@ function FairyRings:FilterLog()
         height = math.max(content.height, math.ceil(bottom))
 
         for _, column in ipairs(columns) do
-            column:SetHeight(height)
+            local size = column.size
+            NativeLayout.SetSize(column, size.width, height, size.widthParentPc)
         end
     end)
 
@@ -454,8 +437,8 @@ function FairyRings:HighlightDestination()
         return
     end
 
-    for _, row in ipairs(logRows()) do
-        if text.Trim(row.location) == selected then
+    for _, row in ipairs(self.session.highlightRows or logRows()) do
+        if not row.background.hidden and row.background.visible and text.Trim(row.location) == selected then
             self.session.highlightLayout = NativeLayout.FromControls({ row.background })
             self.session.highlightLayout:Apply(function()
                 row.background.rgb = selectedRowColor

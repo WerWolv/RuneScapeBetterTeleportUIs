@@ -35,6 +35,7 @@ end
 local component = FairyRingMenu.Component
 local plainText = FairyRingMenu.PlainText
 local destinations, destinationCount
+local aliasValue, cachedAliases
 
 -- Codes identify destinations in every language, including ordered multi-code routes.
 function FairyRingMenu.Destinations()
@@ -74,7 +75,11 @@ function FairyRingMenu.ReadLogRows()
         return rows
     end
 
-    local customAliases = aliases.Parse(settings.Get("fairyRingAliases"))
+    local value = settings.Get("fairyRingAliases")
+    if cachedAliases == nil or aliasValue ~= value then
+        cachedAliases, aliasValue = aliases.Parse(value), value
+    end
+    local customAliases = cachedAliases
     local cachedDestinations = FairyRingMenu.Destinations()
 
     locations:IterateDynamicComponents(function(location)

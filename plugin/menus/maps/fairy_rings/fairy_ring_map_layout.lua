@@ -257,16 +257,38 @@ function FairyRingMapLayout:UpdatePointer(view, hovered)
     end
 
     local previous = self.pointer
-
-    if previous ~= nil and previous.layout == self.rowLayout and previous.click == click
-        and previous.x == x and previous.y == y and previous.width == width and previous.height == height
+    local sameLayout = previous ~= nil and previous.layout == self.rowLayout
         and previous.windowX == origin.x and previous.windowY == origin.y
         and previous.windowWidth == window.width and previous.windowHeight == window.height
+
+    if sameLayout and previous.click == click
+        and previous.x == x and previous.y == y and previous.width == width and previous.height == height
         and (click == nil or click.width == width and click.height == height and not click.clickthrough) then
         return
     end
 
+    local activeColumn = click ~= nil and component(columnName) or nil
     self.rowLayout:Track(function()
+        if sameLayout then
+            -- Siblings were disabled during initialization. Moving the pointer
+            -- only needs to retire the old hitbox and position the new one.
+            if previous.click ~= nil and previous.click ~= click then
+                NativeLayout.Set(previous.click, "clickthrough", true)
+                NativeLayout.SetSize(previous.click, 0, 0)
+            end
+            if previous.column ~= nil and previous.column ~= activeColumn then
+                setRect(previous.column, origin.x, origin.y, 0, 0)
+            end
+            if activeColumn ~= nil then
+                setRect(activeColumn, x, y, width, height)
+                NativeLayout.Set(click, "alpha", 0)
+                NativeLayout.Set(click, "clickthrough", false)
+                NativeLayout.SetPos(click, 0, 0)
+                NativeLayout.SetSize(click, hovered.target.width, hovered.target.height)
+            end
+            return
+        end
+
         -- Only the hovered destination owns a live native hitbox. Zero-sized
         -- siblings and zero spacing also support native stacking panels.
         for _, name in ipairs(FairyRingMenu.logColumns) do
@@ -310,6 +332,7 @@ function FairyRingMapLayout:UpdatePointer(view, hovered)
     self.pointer = {
         layout = self.rowLayout,
         click = click,
+        column = activeColumn,
         x = x,
         y = y,
         width = width,

@@ -11,6 +11,7 @@ local text = require("impl/text")
 local cleanup = require("impl/cleanup")
 local ContentLayer = require("impl/ui/content_layer")
 local descriptions = require("definitions/descriptions")
+local Search = require("menus/maps/fairy_rings/search")
 
 local View = {}
 View.__index = View
@@ -106,6 +107,14 @@ function View:UpdateSearchAutoFocus(listener)
 end
 
 function View:Layout(x, y, layout, sidebarTop)
+    local previous = self.layout
+    self.layout = layout
+    if previous ~= nil and self.layoutX == x and self.layoutY == y and self.sidebarTop == sidebarTop
+        and previous.width == layout.width and previous.height == layout.height
+        and previous.mapHeight == layout.mapHeight and previous.sidebarWidth == layout.sidebarWidth then
+        return
+    end
+    self.layoutX, self.layoutY, self.sidebarTop = x, y, sidebarTop
     self.root:SetPos(x, y)
     self.root:SetSize(layout.width + layout.sidebarWidth, layout.height)
     self.background:Show(backgrounds.runescapeSurfaceFull, layout.width, layout.mapHeight)
@@ -124,7 +133,6 @@ function View:Layout(x, y, layout, sidebarTop)
 
     self.list.root:SetPos(layout.width + 12, listTop)
     self.list:SetSize(layout.sidebarWidth - 24, math.max(1, layout.height - listTop - 8))
-    self.layout = layout
 end
 
 local function destroyItem(item)
@@ -204,6 +212,12 @@ function View:CreateItem(row)
 
     item.tooltip = teleportTooltip.Attach(target, parent, row.name,
         row.code ~= "" and (descriptions.Sprite(id.Sprite.MAPFUNCTION_FAIRY_RINGS) .. "  Code: " .. row.code) or nil)
+    local show = item.tooltip.Show
+    function item.tooltip.Show(tooltip)
+        -- Hover hooks can fire on overlapping probes. Only the chosen marker
+        -- may show its tooltip, so idle frames need not hide every other one.
+        if self.hovered == item then return show(tooltip) end
+    end
     target.clickthrough = true
 
     if not item.mapped then
@@ -220,24 +234,8 @@ function View:CreateItem(row)
         ScrollInput.Bind(target, self.onScrollWheel)
     end
 
+    item.hotkey:MoveToFront()
     return item
-end
-
-local function matches(row, query, codeQuery, exactCode)
-    if query == "" then
-        return true
-    end
-    if exactCode then
-        return table.concat(row.codes) == codeQuery
-    end
-
-    for _, code in ipairs(row.codes) do
-        if code:sub(1, #codeQuery) == codeQuery then
-            return true
-        end
-    end
-
-    return text.FuzzyScore(row.text, query, settings.Get("fuzzyFairyRingSearch")) ~= nil
 end
 
 function View:LayoutMarker(item, showCodes)
@@ -312,8 +310,9 @@ function View:UpdateItem(item, selectedName, showFavourites)
     local row = item.row
     local shortcut = row.shortcut or ""
 
-    if item.hotkey.label.content ~= shortcut then
+    if item.shortcut ~= shortcut then
         item.hotkey.label.content = shortcut
+        item.shortcut = shortcut
     end
 
     local selected = text.Trim(row.location) == selectedName
@@ -383,21 +382,21 @@ function View:Update(rows, selectedName)
     local showFavourites = Keyboard.IsShiftDown()
     local query = text.Trim(self.search:GetText()):lower()
     local codeQuery = query:gsub("[%s%-]", "")
-    local exactCode = false
+    self.searchMatcher = self.searchMatcher or Search.New()
+    local scores = self.searchMatcher:Update(rows, query, settings.Get("fuzzyFairyRingSearch"))
+    local ordered, listIndex, added = self.ordered or {}, 0, false
+    self.ordered = ordered
+    self.generation = (self.generation or 0) + 1
 
-    for _, row in ipairs(rows) do
-        if table.concat(row.codes) == codeQuery then
-            exactCode = true
+    for index, row in ipairs(rows) do
+        local item = self.items[row.key]
+        if item == nil then
+            item = self:CreateItem(row)
+            added = true
         end
-    end
-
-    local seen, ordered, listIndex = {}, {}, 0
-
-    for _, row in ipairs(rows) do
-        local item = self.items[row.key] or self:CreateItem(row)
-        seen[row.key] = true
+        item.generation = self.generation
         item.row = row
-        item.matches = matches(row, query, codeQuery, exactCode)
+        item.matches = query == "" or codeQuery == "" and not self.searchMatcher.exact or scores[index] ~= nil
 
         if item.mapped then
             self:LayoutMarker(item, showCodes)
@@ -407,20 +406,30 @@ function View:Update(rows, selectedName)
         end
 
         self:UpdateItem(item, selectedName, showFavourites)
-        ordered[#ordered + 1] = item
+        ordered[index] = item
     end
+    for index = #rows + 1, #ordered do ordered[index] = nil end
 
     for key, item in pairs(self.items) do
-        if not seen[key] then
+        if item.generation ~= self.generation then
+            if self.hovered == item then self.hovered = nil end
             destroyItem(item)
             self.items[key] = nil
         end
     end
 
     local rowHeight = showCodes and listRowHeight or compactListRowHeight
-    self.list:SetContentHeight(listIndex * (rowHeight + listRowGap))
+    local contentHeight = listIndex * (rowHeight + listRowGap)
+    if self.contentHeight ~= contentHeight then
+        self.list:SetContentHeight(contentHeight)
+        self.contentHeight = contentHeight
+    end
 
     local hovered = self:GetHovered(ordered)
+    if self.hovered ~= hovered then
+        if self.hovered ~= nil then self.hovered.tooltip:Hide() end
+        self.hovered = hovered
+    end
 
     for _, item in ipairs(ordered) do
         if item.mapped then
@@ -440,27 +449,27 @@ function View:Update(rows, selectedName)
                 item.iconY = y
             end
         else
-            item.selection.rgba = item.selected and 0x66512EFF or item == hovered and 0x484036FF or item.stripe
+            local colour = item.selected and 0x66512EFF or item == hovered and 0x484036FF or item.stripe
+            if item.selectionColour ~= colour then
+                item.selection.rgba = colour
+                item.selectionColour = colour
+            end
         end
 
-        item.hotkey:Update(item.target, {
-            disabled = false,
-            forceVisible = item.favouriteHighlighted,
-            inset = not item.mapped and 4 or nil,
-            -- Offsets stay in UI pixels, independently of icon size or hover enlargement.
-            offset = item.mapped and (item.row.point.hotkeyOffset or defaultHotkeyOffset) or nil,
-        })
+        local options = item.hotkeyOptions or { disabled = false, preserveOrder = true }
+        item.hotkeyOptions = options
+        options.hidden = item.shortcut == ""
+        options.forceVisible = item.favouriteHighlighted
+        options.inset = not item.mapped and 4 or nil
+        -- Offsets stay in UI pixels, independently of icon size or hover enlargement.
+        options.offset = item.mapped and (item.row.point.hotkeyOffset or defaultHotkeyOffset) or nil
+        item.hotkey:Update(item.target, options)
         item.hotkey:SetAlpha(item.matches and 1 or 0.2)
-
-        if item == hovered then
-            item.tooltip:Show()
-        else
-            item.tooltip:Hide()
-        end
     end
+    if hovered ~= nil then hovered.tooltip:Show() end
 
     -- Markers share the map viewport, so its edge shading can cover their artwork.
-    if self.background.vignette ~= nil then
+    if added and self.background.vignette ~= nil then
         self.background.vignette:MoveToFront()
     end
 
