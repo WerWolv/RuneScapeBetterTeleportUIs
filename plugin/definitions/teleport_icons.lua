@@ -535,48 +535,93 @@ return {
     },
     runes = {
         air = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_7 }
         },
         earth = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_8 }
         },
         fire = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_9 }
         },
         water = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_10 }
         },
         mind = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_11 }
         },
         body = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_12 }
         },
         astral = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_13 }
         },
         death = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_14 }
         },
         blood = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_15 }
         },
         cosmic = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_16 }
         },
         chaos = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_17 }
         },
         soul = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_18 }
         },
         nature = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_19 }
         },
         law = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_20 }
         },
         armadyl = {
+            size = 25,
+            hoveredSize = 28,
+            shadowColor = 0x202020FF,
             normal = { sprite = id.Sprite.COMBATV2_ATTRIBUTE_REQUIREMENT_ICONS_21 }
         },
     },

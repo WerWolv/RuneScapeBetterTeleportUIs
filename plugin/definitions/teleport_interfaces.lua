@@ -264,6 +264,11 @@ return {
         item = id.Obj.ARCH_ELITE_SKILLING_HAT,
     },
     {
+        name = "Omni Altar Teleport Tablet",
+        module = "maps/omni_altar_teleport_tablet",
+        item = id.Obj.RCGUILD_TABLET_OMNI,
+    },
+    {
         name = "Ferocious Ring",
         module = "slots/ferocious_ring",
         item = id.Obj.SLAYGUILD_RING_5,
