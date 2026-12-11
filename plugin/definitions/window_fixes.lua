@@ -17,10 +17,10 @@
 return {
     always = {
         -- Interfaces that need custom dragging because of changes made by this plugin
-        [id.Component.MODAL_CHOICE__MODAL_DIALOG_WINDOW] = true, -- Regular multi-choice selection window
-        [id.Component.CHOICE_V2__WINDOW] = true, -- Chatbox-based selection window
-        [id.Component.FAIRYRINGS__MAINMODAL_WINDOW] = true, -- Fairy Rings
-        [id.Component.CONSTRUCTION_HOUSE_FURNITURE_PORTAL_NEXUS__MAINMODAL_WINDOW] = true, -- Portal Nexus
+        [id.Component.MODAL_CHOICE__MODAL_DIALOG_WINDOW] = true,                            -- Regular multi-choice selection window
+        [id.Component.CHOICE_V2__WINDOW] = true,                                            -- Chatbox-based selection window
+        [id.Component.FAIRYRINGS__MAINMODAL_WINDOW] = true,                                 -- Fairy Rings
+        [id.Component.CONSTRUCTION_HOUSE_FURNITURE_PORTAL_NEXUS__MAINMODAL_WINDOW] = true,  -- Portal Nexus
 
         -- Interfaces that need custom dragging because they're utterly broken in-game
         [id.Component.TELEPORT_LIST__MAINMODAL_WINDOW] = true,                  -- Jewellery Box, fully broken drag
@@ -32,13 +32,13 @@ return {
         -- Interfaces that have _way_ too large hitboxes due to the interface category they've been grouped into
         -- These fixes can be conditionally enabled through the settings because in order to fix them, they need to be detached from
         -- that category which might not be desired
-        [id.Component.THAS_LODESTONE_MAP__LODESTONE_WINDOW] = true,             -- Lodestone Map, too large hitbox
-        [id.Component.ARCH_RELIC_MANAGEMENT__MAINMODAL_WINDOW] = true,          -- Archaeology Relic management, too large hitbox
-        [id.Component.ARCH_RESEARCH_MANAGEMENT__MAINMODAL_WINDOW] = true,       -- Archaeology Research Management, too large hitbox
-        [id.Component.DIV_CONVERTING__MODAL_DIALOG_WINDOW] = true,              -- Divination Conversion settings, too large hitbox
-        [id.Component.SKILL_TREE__MAINMODAL_WINDOW] = true,                     -- Necromancy Skill tree, too large hitbox
-        [id.Component.MISC_BOTH_MANAGE__MAINMODAL_WINDOW] = true,               -- Miscellania management, too large hitbox
-        [id.Component.MAGIC_CARPET__WINDOW] = true,                             -- Magic carpet, too large hitbox
-        [id.Component.REWARDSHOP__MAINMODAL_WINDOW] = true,                     -- Reward shop, too large hitbox
+        [id.Component.THAS_LODESTONE_MAP__LODESTONE_WINDOW] = true,             -- Lodestone Map
+        [id.Component.ARCH_RELIC_MANAGEMENT__MAINMODAL_WINDOW] = true,          -- Archaeology Relic management
+        [id.Component.ARCH_RESEARCH_MANAGEMENT__MAINMODAL_WINDOW] = true,       -- Archaeology Research Management
+        [id.Component.DIV_CONVERTING__MODAL_DIALOG_WINDOW] = true,              -- Divination Conversion settings
+        [id.Component.SKILL_TREE__MAINMODAL_WINDOW] = true,                     -- Necromancy Skill tree
+        [id.Component.MISC_BOTH_MANAGE__MAINMODAL_WINDOW] = true,               -- Miscellania management
+        [id.Component.MAGIC_CARPET__WINDOW] = true,                             -- Magic carpet
+        [id.Component.REWARDSHOP__MAINMODAL_WINDOW] = true,                     -- Reward shop
     }
 }
