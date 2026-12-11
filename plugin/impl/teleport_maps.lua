@@ -4,6 +4,7 @@ local userSettings = require("impl/settings")
 local MenuUIToggle = require("impl/ui/menu_ui_toggle")
 local log = require("impl/log")
 local cleanup = require("impl/cleanup")
+local windowFixes = require("impl/interfaces/native/window_fixes")
 
 local teleportMaps = {}
 local interfaces
@@ -509,6 +510,7 @@ local function updateHighlightRequests()
 end
 
 local function draw()
+    windowFixes.Prepare()
     for _, entry in ipairs(interfaces) do
         prepareInterface(entry)
     end
@@ -518,6 +520,7 @@ local function draw()
     end
     -- Layout, native rows and search controls must exist before resolving queued keys.
     updateHighlightRequests()
+    windowFixes.Update()
 end
 
 -- Instantiate each menu once and register only its declared interface.
@@ -576,6 +579,7 @@ end
 -- Stop rendering and discard all menu instances and active session resources.
 function teleportMaps.Stop()
     Event.Draw.Unsubscribe("destinationPreview")
+    windowFixes.Stop()
 
     local previous = interfaces
     interfaces = nil

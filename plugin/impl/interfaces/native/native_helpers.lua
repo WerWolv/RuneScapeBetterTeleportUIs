@@ -82,6 +82,14 @@ function native.SizeWindowHost(session, width, height)
     local frame = session.hostContainers[1]
     local content = session.layoutParent
     local padding = session.hostPadding
+    if session.fitWindowBounds then
+        -- Registered repairs clamp the visible window, without an invisible
+        -- host gutter preventing it from reaching the viewport edges.
+        NativeLayout.SetSize(frame, width, height)
+        NativeLayout.SetPos(content, 0, 0)
+        NativeLayout.SetSize(content, 0, 0, 1.0, 1.0)
+        return
+    end
     local contentWidth, contentHeight = width + 16, height + 16
 
     NativeLayout.SetSize(frame, contentWidth + padding.width, contentHeight + padding.height)

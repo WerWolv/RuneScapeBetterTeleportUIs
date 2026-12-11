@@ -15,7 +15,7 @@ local dragHooks = {
 }
 
 -- Own title-bar input and placement without running native window-drag scripts.
--- Adapters opt in when their host's saved placement belongs to another interface.
+-- Shared by registered native-window repairs and enhanced presentations.
 function WindowDrag.New(session, parent)
     local self = setmetatable({ session = session, parent = parent, guarded = {} }, WindowDrag)
     session.windowDrag = self
@@ -58,11 +58,9 @@ function WindowDrag.New(session, parent)
         self.drag = {
             x = position.x,
             y = position.y,
-            originX = origin.x,
-            originY = origin.y,
             mouseX = mouseX,
             mouseY = mouseY,
-            raw = raw,
+            raw = raw ~= nil and { x = raw.x, y = raw.y } or nil,
             scale = scale > 0 and scale or 1,
         }
 
@@ -74,7 +72,7 @@ function WindowDrag.New(session, parent)
 
         cleanup.Release(self, "outline")
         self.outline = WindowDragOutline.New(parent)
-        self.outline:Update(session.window)
+        self.outline:Update(session.dragWindow or session.window)
         return false
     end)
 
@@ -125,7 +123,10 @@ function WindowDrag:Move(x, y)
     if raw ~= nil and drag.raw ~= nil then
         dx, dy = (raw.x - drag.raw.x) / drag.scale, (raw.y - drag.raw.y) / drag.scale
     elseif type(x) == "number" and type(y) == "number" then
-        dx, dy = drag.originX + x - drag.mouseX, drag.originY + y - drag.mouseY
+        -- The capture surface expands from the title bar to its parent on
+        -- press. Held/release coordinates are relative to that NEW origin.
+        local origin = self.surface.xyGlobal
+        dx, dy = origin.x + x - drag.mouseX, origin.y + y - drag.mouseY
     else
         return
     end
@@ -152,7 +153,7 @@ function WindowDrag:Update()
 
     if self.drag ~= nil then
         if not locked then
-            self.outline:Update(self.session.window)
+            self.outline:Update(self.session.dragWindow or self.session.window)
             return
         end
 
@@ -162,10 +163,10 @@ function WindowDrag:Update()
     cleanup.Release(self, "outline")
 
     local session = self.session
-    local window, surface = session.window, self.surface
+    local window, surface = session.dragWindow or session.window, self.surface
     local origin, parent = window.xyGlobal, self.parent.xyGlobal
-    local left = MenuUIToggle.HeaderInset()
-    local right = window.width
+    local left = session.dragHeaderLeft or MenuUIToggle.HeaderInset()
+    local right = window.width - (session.dragHeaderRight or 0)
 
     if session.close ~= nil and session.close.control.visibleGlobal then
         right = right - session.close.right - session.close.width

@@ -3,6 +3,7 @@ local nativeHelpers = require("impl/interfaces/native/native_helpers")
 local NativeLayout = require("impl/interfaces/native/native_layout")
 local NativeDragOutline = require("impl/interfaces/native/native_drag_outline")
 local WindowDrag = require("impl/interfaces/native/window_drag")
+local WindowFixes = require("impl/interfaces/native/window_fixes")
 local cleanup = require("impl/cleanup")
 local teleportTooltip = require("impl/ui/teleport_tooltip")
 local MenuUIToggle = require("impl/ui/menu_ui_toggle")
@@ -391,9 +392,13 @@ function ModalChoiceMenu:BeginInterface(placement)
     local menu = session.menu
     local window, content = menu.window, menu.content
 
+    session.windowFix = WindowFixes.Claim(window)
+    session.independentDrag = session.windowFix.customDrag == true
+    session.fitWindowBounds = session.windowFix.fitBounds == true
     session.layoutParent, session.hostContainers, session.hostPadding = self.interface:GetLayoutHost(window)
 
     if session.layoutParent == nil then
+        cleanup.Release(session, "windowFix")
         return false
     end
 
@@ -424,7 +429,7 @@ function ModalChoiceMenu:BeginInterface(placement)
 
     session.nativeLayout = NativeLayout.FromControls(controls)
 
-    if not native.independentDrag and not native.customWindow then
+    if not session.independentDrag and not native.customWindow then
         session.dragOutline = NativeDragOutline.New(session.hostContainers[1])
     end
 
@@ -523,7 +528,7 @@ function ModalChoiceMenu:BeginInterface(placement)
     session.restoreWindowPosition = session.windowPosition ~= nil
 
     -- Independent dragging keeps placement in the plugin instead of native window settings.
-    if native.independentDrag then
+    if session.independentDrag then
         WindowDrag.New(session, overlay)
     end
 end
@@ -680,7 +685,8 @@ function ModalChoiceMenu:PositionLayoutHost()
 
     local position = session.layoutParent.xyGlobal
 
-    return position.x + 8, position.y + 8
+    local inset = session.fitWindowBounds and 0 or 8
+    return position.x + inset, position.y + inset
 end
 
 -- Resize the native window and clipping containers for either maps or custom menu layouts.
@@ -923,6 +929,7 @@ function ModalChoiceMenu:ReleaseInterface()
     self.session.scrollControls = nil
     cleanup.Release(self.session, "dragOutline", "Restore")
     cleanup.Release(self.session, "nativeLayout", "Restore")
+    cleanup.Release(self.session, "windowFix")
 
     if modalHost == self.session.hostPadding then
         modalHost = nil
