@@ -182,7 +182,7 @@ function DungeoneeringCapePage3:Define()
             ["1. Gorajo hoardstalker dungeon"] = {
                 id = "gorajohoardstalker",
                 description = description(95, "Prifddinas"),
-                point = {x = 71, y = 146},
+                point = {x = 61, y = 109},
                 icons = teleportIcons.dungeoneeringDungeon.warped
             },
             ["2. Morytania slayer tower dungeon"] = {
@@ -194,8 +194,8 @@ function DungeoneeringCapePage3:Define()
             },
             ["3. Edimmu dungeon"] = {
                 id = "edimmu",
-                description = description(115, "Prifddinas"),
-                point = {x = 61, y = 109},
+                description = description(92, "Prifddinas"),
+                point = {x = 71, y = 146},
                 icons = teleportIcons.dungeoneeringDungeon.warped
             },
             ["4. Back"] = {
