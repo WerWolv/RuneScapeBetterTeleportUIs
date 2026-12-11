@@ -25,7 +25,7 @@ local function initialize()
             names[value] = name
         end
     end
-    for windowID, definition in pairs(definitions) do
+    local function register(windowID, definition, optional)
         -- Accept earlier registrations too, but both modes now use the same
         -- drag implementation: native scripts cannot safely share fitted hosts.
         assert(type(definition) == "table" or definition == true
@@ -37,7 +37,7 @@ local function initialize()
             return id.Component[name .. suffix] or id.Component[prefix .. fallback]
         end
         entries[#entries + 1] = {
-            id = windowID, options = options,
+            id = windowID, options = options, optional = optional,
             content = options.content or sibling("_CONTENT", "CONTENT"),
             close = options.close or sibling("_CLOSE_BUTTON", "CLOSE_BUTTON") or id.Component[prefix .. "CLOSE"],
             frame = options.frame or {
@@ -46,7 +46,19 @@ local function initialize()
             },
         }
     end
+    for windowID, definition in pairs(definitions.always) do
+        register(windowID, definition, false)
+    end
+    for windowID, definition in pairs(definitions.optional) do
+        if definitions.always[windowID] == nil then
+            register(windowID, definition, true)
+        end
+    end
     table.sort(entries, function(a, b) return a.id < b.id end)
+end
+
+local function enabled(entry)
+    return not entry.optional or settings.Get("fixOversizedInterfaceHitboxes")
 end
 
 -- Only recognized floating hosts are inferred: never resize an arbitrary
@@ -98,7 +110,7 @@ function fixes.Claim(window)
     initialize()
     local token = { window = window, host = hostFor(window, {}) }
     for _, entry in ipairs(entries) do
-        if component(entry.id) == window then
+        if enabled(entry) and component(entry.id) == window then
             token.host = hostFor(window, entry.options)
             token.customDrag = true
             token.fitBounds = true
@@ -117,6 +129,7 @@ function fixes.Claim(window)
 end
 
 local function read(entry)
+    if not enabled(entry) then return nil end
     local window = component(entry.id)
     if window == nil or not window.visibleGlobal then return nil end
     local host = hostFor(window, entry.options)

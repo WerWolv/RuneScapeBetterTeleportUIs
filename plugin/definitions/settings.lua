@@ -166,6 +166,19 @@ return {
         },
     },
     {
+        tab = "General",
+        label = "Fixes",
+        settings = {
+            {
+                key = "fixOversizedInterfaceHitboxes",
+                type = "boolean",
+                label = "Fix oversized interface hitboxes",
+                description = "Fixes some interfaces that have way too large hitboxes",
+                default = true,
+            },
+        },
+    },
+    {
         tab = "Interfaces",
         label = "Available UI enhancements",
         description = "Options to enable or disable each UI change individually",
