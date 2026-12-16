@@ -102,7 +102,7 @@ function SplitLayerMenu:ReadInterface()
 
     table.insert(containers, 1, content)
 
-    local artwork = { build }
+    local artwork = {}
 
     for _, name in ipairs(definition.hide or {}) do
         local control = component(self, name)
@@ -111,6 +111,15 @@ function SplitLayerMenu:ReadInterface()
             artwork[#artwork + 1] = control
         end
     end
+
+    -- Native template hooks initialize availability only for unclipped artwork.
+    -- Keep every template active in a tiny transparent area, independently of
+    -- the scrolling card/input layout. Cache descendants once per snapshot.
+    local liveArtwork = {}
+    local function captureArtwork(control)
+        liveArtwork[#liveArtwork + 1] = control
+    end
+    components.Walk(build, captureArtwork)
 
     return {
         window = window,
@@ -122,6 +131,7 @@ function SplitLayerMenu:ReadInterface()
         build = build,
         containers = containers,
         artwork = artwork,
+        liveArtwork = liveArtwork,
     }
 end
 
@@ -207,8 +217,19 @@ function SplitLayerMenu:LayoutRows(rectangles, width, height)
         NativeLayout.Set(control, "hidden", true)
     end
 
+    for _, control in ipairs(snapshot.liveArtwork) do
+        NativeLayout.Set(control, "alpha", 0)
+        NativeLayout.Set(control, "clickthrough", true)
+        NativeLayout.SetPos(control, 0, 0)
+        NativeLayout.SetSize(control, 1, 1)
+        if components.IsCollection(control) and control.scrollable then
+            NativeLayout.SetScrollSize(control, 1, 1)
+            NativeLayout.SetScrollPos(control, 0, 0)
+        end
+    end
+
     -- Remove the client's list scroll offset before positioning the original
-    -- input controls. Artwork remains readable for discovery while hidden.
+    -- input controls. Transparent artwork stays active for native state updates.
     for _, control in ipairs(snapshot.containers) do
         if control ~= self.session.content then
             NativeLayout.SetPos(control, 0, 0)
