@@ -20,8 +20,9 @@ end
 return {
     charterShip = {
         objectID = id.Obj.GRANDTREE_WARSHIP,
-        size = 32,
-        hoveredSize = 38,
+        size = 38,
+        hoveredSize = 42,
+        shadowColor = 0x000000FF
     },
     canoe = {
         modelID = id.Model.HUMAN_ROWBOAT_GENERIC_BOAT_2X4_V1,
