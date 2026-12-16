@@ -22,63 +22,72 @@ function CrystalTeleportSeed:Define()
                 id = "templeoflight",
                 point = {x = 430, y = 125},
                 icons = teleportIcons.elfcityTeleport[4],
+                possiblyMissing = true
             },
             -- Clan icons occupy the eight compass sectors around (272, 81), radius 46.
-            ["3. Amlodd (Prifddinas)"] = {
+            ["^%d+%. Amlodd %(Prifddinas%)$"] = {
                 id = "amlodd",
                 nameOverride = "Amlodd",
                 point = {x = 230, y = 63},
                 icons = teleportIcons.elfClans.amlodd,
                 hotkeyOffset = {x = 18, y = -10},
+                possiblyMissing = true
             },
-            ["4. Cadarn (Prifddinas)"] = {
+            ["^%d+%. Cadarn %(Prifddinas%)$"] = {
                 id = "cadarn",
                 nameOverride = "Cadarn",
                 point = {x = 314, y = 99},
                 icons = teleportIcons.elfClans.cadarn,
                 hotkeyOffset = {x = 20, y = -10},
+                possiblyMissing = true
             },
-            ["5. Crwys (Prifddinas)"] = {
+            ["^%d+%. Crwys %(Prifddinas%)$"] = {
                 id = "crwys",
                 nameOverride = "Crwys",
                 point = {x = 314, y = 63},
                 icons = teleportIcons.elfClans.crwys,
                 hotkeyOffset = {x = 20, y = -20},
+                possiblyMissing = true
             },
-            ["6. Hefin (Prifddinas)"] = {
+            ["^%d+%. Hefin %(Prifddinas%)$"] = {
                 id = "hefin",
                 nameOverride = "Hefin",
                 point = {x = 254, y = 29},
                 icons = teleportIcons.elfClans.hefin,
                 hotkeyOffset = {x = 12, y = -20},
+                possiblyMissing = true
             },
-            ["7. Iorwerth (Prifddinas)"] = {
+            ["^%d+%. Iorwerth %(Prifddinas%)$"] = {
                 id = "iorwerth",
                 nameOverride = "Iorwerth",
                 point = {x = 254, y = 133},
                 icons = teleportIcons.elfClans.iorwerth,
                 hotkeyOffset = {x = 12, y = -20},
+                possiblyMissing = true
             },
-            ["8. Ithell (Prifddinas)"] = {
+            ["^%d+%. Ithell %(Prifddinas%)$"] = {
                 id = "ithell",
                 nameOverride = "Ithell",
                 point = {x = 230, y = 99},
                 icons = teleportIcons.elfClans.ithell,
                 hotkeyOffset = {x = 20, y = -10},
+                possiblyMissing = true
             },
-            ["9. Meilyr (Prifddinas)"] = {
+            ["^%d+%. Meilyr %(Prifddinas%)$"] = {
                 id = "meilyr",
                 nameOverride = "Meilyr",
                 point = {x = 290, y = 29},
                 icons = teleportIcons.elfClans.meilyr,
                 hotkeyOffset = {x = 16, y = -20},
+                possiblyMissing = true
             },
-            ["0. Trahaearn (Prifddinas)"] = {
+            ["^%d+%. Trahaearn %(Prifddinas%)$"] = {
                 id = "trahaearn",
                 nameOverride = "Trahaearn",
                 point = {x = 290, y = 133},
                 icons = teleportIcons.elfClans.trahaearn,
                 hotkeyOffset = {x = 8, y = -20},
+                possiblyMissing = true
             },
         },
     }
