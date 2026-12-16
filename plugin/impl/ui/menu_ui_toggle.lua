@@ -82,6 +82,14 @@ function MenuUIToggle:Update(snapshot)
         y = closePosition.y - parentPosition.y + math.floor((close.height - buttonSize) / 2)
     end
 
+    if self.original then
+        local offset = self.menu.definition.originalUIToggleOffset
+        if offset ~= nil then
+            x = x + (offset.x or 0)
+            y = y + (offset.y or 0)
+        end
+    end
+
     self.button.root:SetPos(x, math.max(0, y))
     self.root:MoveToFront()
 end

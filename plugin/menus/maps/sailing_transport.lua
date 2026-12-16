@@ -8,6 +8,7 @@ local SailingTransport = MapMenu.Create(SailingTransportMenu, "sailingTransport"
 function SailingTransport:Define()
     return {
         title = "Charter Ships",
+        originalUIToggleOffset = { x = 80, y = 10 },
         background = backgrounds.runescapeSurfaceFull,
         icons = teleportIcons.charterShip,
         entries = {
