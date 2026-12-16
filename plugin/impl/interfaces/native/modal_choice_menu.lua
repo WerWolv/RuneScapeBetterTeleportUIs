@@ -1,9 +1,9 @@
 local TeleportMenu = require("impl/teleport_menu")
 local nativeHelpers = require("impl/interfaces/native/native_helpers")
 local NativeLayout = require("impl/interfaces/native/native_layout")
-local NativeDragOutline = require("impl/interfaces/native/native_drag_outline")
 local WindowDrag = require("impl/interfaces/native/window_drag")
 local WindowFixes = require("impl/interfaces/native/window_fixes")
+local WindowPlacement = require("impl/interfaces/native/window_placement")
 local cleanup = require("impl/cleanup")
 local teleportTooltip = require("impl/ui/teleport_tooltip")
 local MenuUIToggle = require("impl/ui/menu_ui_toggle")
@@ -344,7 +344,7 @@ function ModalChoiceMenu:GetTransitionState(nextMenu, match)
         top = session.top,
         right = session.right,
         bottom = session.bottom,
-        windowPosition = session.windowPosition,
+        windowCenter = session.windowPlacement:GetCenter(),
     }
 end
 
@@ -393,7 +393,6 @@ function ModalChoiceMenu:BeginInterface(placement)
     local window, content = menu.window, menu.content
 
     session.windowFix = WindowFixes.Claim(window)
-    session.independentDrag = session.windowFix.customDrag == true
     session.fitWindowBounds = session.windowFix.fitBounds == true
     session.layoutParent, session.hostContainers, session.hostPadding = self.interface:GetLayoutHost(window)
 
@@ -401,6 +400,12 @@ function ModalChoiceMenu:BeginInterface(placement)
         cleanup.Release(session, "windowFix")
         return false
     end
+    local initialCenter = placement and placement.windowCenter
+    if initialCenter == nil and session.windowFix.sharePosition == false then
+        initialCenter = self.independentWindowCenter
+    end
+    session.windowPlacement = WindowPlacement.New(window, session.hostContainers[1],
+        initialCenter, session.windowFix.sharePosition)
 
     -- Include headings outside the window, which UpdateTitle can also modify.
     local controls, visited = {}, {}
@@ -428,10 +433,6 @@ function ModalChoiceMenu:BeginInterface(placement)
     end
 
     session.nativeLayout = NativeLayout.FromControls(controls)
-
-    if not session.independentDrag and not native.customWindow then
-        session.dragOutline = NativeDragOutline.New(session.hostContainers[1])
-    end
 
     local windowPos, contentPos = window.xyGlobal, content.xyGlobal
 
@@ -522,13 +523,10 @@ function ModalChoiceMenu:BeginInterface(placement)
         end
     end)
 
-    session.positionKey = self.enabledSetting or self.key
-    session.windowPosition = placement and placement.windowPosition
-        or settings.GetWindowPosition(session.positionKey) or self.windowPosition
-    session.restoreWindowPosition = session.windowPosition ~= nil
-
-    -- Independent dragging keeps placement in the plugin instead of native window settings.
-    if session.independentDrag then
+    -- Every resized presentation owns dragging. Native drag scripts restore
+    -- cached host offsets on release, which disagree with our centred geometry.
+    -- Sailing's separate PrettyUI window already supplies its own drag handler.
+    if not native.customWindow then
         WindowDrag.New(session, overlay)
     end
 end
@@ -659,33 +657,35 @@ local function setRect(control, x, y, width, height)
     NativeLayout.SetSize(control, width, height)
 end
 
--- Follow native or plugin-owned placement, constraining the fitted host at viewport edges.
--- The content inset is local and never added back into the host's position.
-function ModalChoiceMenu:PositionLayoutHost()
+-- Centre the visible window, converting its origin to host coordinates for
+-- dragging and viewport clamping. Host gutters are not part of the shared centre.
+function ModalChoiceMenu:PositionLayoutHost(x, y)
     local session = self.session
-
-    if session.windowPosition ~= nil and (session.windowDrag ~= nil or session.restoreWindowPosition) then
-        local frame = session.hostContainers[1]
-        local parent = frame.parent.xyGlobal
-        NativeLayout.SetPos(frame, session.windowPosition.x - parent.x, session.windowPosition.y - parent.y)
+    local frame = session.hostContainers[1]
+    local origin, content = frame.xyGlobal, session.layoutParent.xyGlobal
+    local inset = session.fitWindowBounds and 0 or 8
+    local hostX, hostY = x - (content.x - origin.x) - inset, y - (content.y - origin.y) - inset
+    -- Only a fresh drag request overrides centring. The last applied top-left
+    -- must not pin the window to a corner when its dimensions change.
+    if session.windowDrag ~= nil and session.windowPosition ~= session.appliedWindowPosition then
+        local requested = session.windowPosition
+        if requested ~= nil then hostX, hostY = requested.x, requested.y end
     end
-
-    session.restoreWindowPosition = nil
+    local parent = frame.parent.xyGlobal
+    NativeLayout.SetPos(frame, math.floor(hostX - parent.x), math.floor(hostY - parent.y))
     nativeHelpers.ClampWindowHost(session)
 
-    local origin = session.hostContainers[1].xyGlobal
+    origin = frame.xyGlobal
     local previous = session.windowPosition
 
     if previous == nil or previous.x ~= origin.x or previous.y ~= origin.y then
         session.windowPosition = { x = origin.x, y = origin.y }
     end
 
-    self.windowPosition = session.windowPosition
     session.appliedWindowPosition = session.windowPosition
 
     local position = session.layoutParent.xyGlobal
 
-    local inset = session.fitWindowBounds and 0 or 8
     return position.x + inset, position.y + inset
 end
 
@@ -697,12 +697,14 @@ function ModalChoiceMenu:LayoutWindow(width, height)
 
     local window, content = session.window, session.content
     local windowWidth, windowHeight = width + session.left + session.right, height + session.top + session.bottom
+    local x, y = session.windowPlacement:GetPosition(windowWidth, windowHeight)
 
     nativeHelpers.SizeWindowHost(session, windowWidth, windowHeight)
 
-    local x, y = self:PositionLayoutHost()
+    x, y = self:PositionLayoutHost(x, y)
 
     setRect(window, x, y, windowWidth, windowHeight)
+    session.windowPlacement:Applied(window)
 
     local origin = window.xyGlobal
 
@@ -745,31 +747,6 @@ function ModalChoiceMenu:LayoutWindow(width, height)
 
     if session.windowDrag ~= nil then
         session.windowDrag:Update()
-    else
-        session.dragOutline:Update(window)
-
-        if session.dragOutline.layout ~= nil then
-            session.nativeLayout:PreservePosition(session.hostContainers[1])
-        end
-    end
-
-    local dragging = session.windowDrag ~= nil and session.windowDrag.drag ~= nil
-        or session.dragOutline ~= nil and session.dragOutline.layout ~= nil
-
-    if not dragging then
-        self:SaveWindowPosition()
-    end
-end
-
--- Persist settled, clamped geometry rather than every pointer update. The cached
--- applied position also remains safe to save after the client closes the window.
-function ModalChoiceMenu:SaveWindowPosition()
-    local session = self.session
-    local position = session.appliedWindowPosition
-
-    if position ~= nil and position ~= session.savedWindowPosition then
-        settings.SetWindowPosition(session.positionKey, position)
-        session.savedWindowPosition = position
     end
 end
 
@@ -903,10 +880,6 @@ function ModalChoiceMenu:ReleaseInterface()
         return
     end
 
-    cleanup.Try("save window position", function()
-        self:SaveWindowPosition()
-    end)
-
     self:ReleaseTooltips()
     cleanup.Release(self.session, "windowDrag")
 
@@ -927,8 +900,13 @@ function ModalChoiceMenu:ReleaseInterface()
     end
 
     self.session.scrollControls = nil
-    cleanup.Release(self.session, "dragOutline", "Restore")
-    cleanup.Release(self.session, "nativeLayout", "Restore")
+    local placement = self.session.windowPlacement
+    if placement ~= nil and not placement.sharePosition and placement.appliedHost ~= nil then
+        -- Keep opted-out presentations where they were dragged across toggles,
+        -- while restoration returns their borrowed host to its native position.
+        self.independentWindowCenter = { x = placement.center.x, y = placement.center.y }
+    end
+    WindowPlacement.Release(self.session)
     cleanup.Release(self.session, "windowFix")
 
     if modalHost == self.session.hostPadding then

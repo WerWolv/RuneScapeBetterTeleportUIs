@@ -177,7 +177,7 @@ function SailingTransportMenu:BeginInterface(placement)
 
     local session = self.session
     local origin = session.window.xyGlobal
-    local position = session.windowPosition or { x = origin.x, y = origin.y }
+    local position = { x = origin.x, y = origin.y }
 
     session.nativeClose = NativeCloseButton.New(session.menu.snapshot.closeButton)
     session.left, session.right, session.bottom = 8, 8, 8
@@ -268,8 +268,10 @@ function SailingTransportMenu:LayoutWindow(width, height)
 
     local windowWidth = width + session.left + session.right
     local windowHeight = height + session.top + session.bottom
-    local x = math.max(0, math.min(window.root.x, window.parent.width - windowWidth))
-    local y = math.max(0, math.min(window.root.y, window.parent.height - windowHeight))
+    local desiredX, desiredY = session.windowPlacement:GetPosition(windowWidth, windowHeight)
+    local parent = window.parent.xyGlobal
+    local x = math.max(0, math.min(desiredX - parent.x, window.parent.width - windowWidth))
+    local y = math.max(0, math.min(desiredY - parent.y, window.parent.height - windowHeight))
     local moved = x ~= window.root.x or y ~= window.root.y
     if moved then
         window.root:SetPos(x, y)
@@ -286,15 +288,7 @@ function SailingTransportMenu:LayoutWindow(width, height)
 
     self:LayoutRowContainers()
 
-    local position, previous = window.root.xyGlobal, session.appliedWindowPosition
-    if previous == nil or previous.x ~= position.x or previous.y ~= position.y then
-        session.windowPosition = { x = position.x, y = position.y }
-        session.appliedWindowPosition = session.windowPosition
-    end
-
-    if window.dragFeedback == nil then
-        self:SaveWindowPosition()
-    end
+    session.windowPlacement:Applied(window.root)
 end
 
 function SailingTransportMenu:LayoutRows(rectangles, width, height)

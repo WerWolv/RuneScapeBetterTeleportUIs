@@ -18,7 +18,8 @@ return {
     always = {
         -- Interfaces that need custom dragging because of changes made by this plugin
         [id.Component.MODAL_CHOICE__MODAL_DIALOG_WINDOW] = true,                            -- Regular multi-choice selection window
-        [id.Component.CHOICE_V2__WINDOW] = true,                                            -- Chatbox-based selection window
+        -- Borrow the message host without carrying menu movement back to the chat box.
+        [id.Component.CHOICE_V2__WINDOW] = { sharePosition = false },
         [id.Component.FAIRYRINGS__MAINMODAL_WINDOW] = true,                                 -- Fairy Rings
         [id.Component.CONSTRUCTION_HOUSE_FURNITURE_PORTAL_NEXUS__MAINMODAL_WINDOW] = true,  -- Portal Nexus
 

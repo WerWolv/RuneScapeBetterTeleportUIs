@@ -1,6 +1,7 @@
 local definitions = require("definitions/window_fixes")
 local NativeLayout = require("impl/interfaces/native/native_layout")
 local WindowDrag = require("impl/interfaces/native/window_drag")
+local WindowPlacement = require("impl/interfaces/native/window_placement")
 local components = require("impl/ui/components")
 local settings = require("impl/settings")
 local cleanup = require("impl/cleanup")
@@ -81,20 +82,12 @@ local function hostFor(window, options)
     end
 end
 
-local function save(session)
-    local position = session.appliedWindowPosition
-    if session.windowDrag ~= nil and session.windowDrag.drag == nil and position ~= nil then
-        settings.SetWindowPosition(session.positionKey, position)
-    end
-end
-
 local function release(entry)
     local session = entry.session
     entry.session = nil
     if session == nil then return end
-    cleanup.Try("save repaired window position", function() save(session) end)
     cleanup.Release(session, "windowDrag")
-    cleanup.Release(session, "nativeLayout", "Restore")
+    WindowPlacement.Release(session)
 end
 
 local function claimed(window, host)
@@ -114,6 +107,7 @@ function fixes.Claim(window)
             token.host = hostFor(window, entry.options)
             token.customDrag = true
             token.fitBounds = true
+            token.sharePosition = entry.options.sharePosition
             break
         end
     end
@@ -173,7 +167,7 @@ local function begin(entry, window, host, bounds)
         window = window, parent = window.parent, bounds = bounds, dragWindow = bounds,
         hostContainers = { host }, chain = chain,
         frame = {}, top = 32,
-        positionKey = "nativeWindow/" .. tostring(entry.id),
+        windowPlacement = WindowPlacement.New(bounds, host, nil, entry.options.sharePosition),
         nativeLayout = NativeLayout.FromControls(controls),
         dragHeaderLeft = entry.options.headerLeft,
         dragHeaderRight = entry.options.headerRight or 0,
@@ -187,7 +181,6 @@ local function begin(entry, window, host, bounds)
             session.frame[#session.frame + 1] = { control = frame }
         end
     end
-    session.windowPosition = settings.GetWindowPosition(session.positionKey)
     local overlay = component(id.Component.TOPLEVEL_V2__PLUGIN_BUILD_LAYER_TOP) or host.parent
     WindowDrag.New(session, overlay)
     return session
@@ -236,10 +229,13 @@ local function update(entry, session)
     local width, height = bounds.width, bounds.height
     local windowWidth, windowHeight = window.width, window.height
     local offsetX, offsetY = windowOrigin.x - origin.x, windowOrigin.y - origin.y
-    local desired = session.windowPosition or origin
+    local desiredX, desiredY = session.windowPlacement:GetPosition(width, height)
+    if session.windowPosition ~= nil and session.windowPosition ~= session.appliedWindowPosition then
+        desiredX, desiredY = session.windowPosition.x, session.windowPosition.y
+    end
     local limits = viewport.xyGlobal
-    local x = math.max(limits.x, math.min(desired.x, limits.x + math.max(0, viewport.width - width)))
-    local y = math.max(limits.y, math.min(desired.y, limits.y + math.max(0, viewport.height - height)))
+    local x = math.max(limits.x, math.min(desiredX, limits.x + math.max(0, viewport.width - width)))
+    local y = math.max(limits.y, math.min(desiredY, limits.y + math.max(0, viewport.height - height)))
 
     session.nativeLayout:Track(function()
         -- Pin the native window before resizing its relative/clipping ancestors.
@@ -263,6 +259,7 @@ local function update(entry, session)
     local applied = host.xyGlobal
     session.windowPosition = { x = applied.x, y = applied.y }
     session.appliedWindowPosition = session.windowPosition
+    session.windowPlacement:Applied(bounds)
     local content = component(entry.content)
     session.top = entry.options.headerHeight or (content ~= nil and components.IsWithin(content, window)
         and math.max(0, content.xyGlobal.y - bounds.xyGlobal.y) or 32)
@@ -273,7 +270,6 @@ local function update(entry, session)
         right = bounds.xyGlobal.x + bounds.width - close.xyGlobal.x - close.width,
     } or nil
     session.windowDrag:Update()
-    save(session)
 end
 
 function fixes.Update()
