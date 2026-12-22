@@ -36,6 +36,11 @@ local function rectangleKey(rect)
     return table.concat({ rect.x, rect.y, rect.width, rect.height }, ",")
 end
 
+-- Labels are only shown if at least half of them fit.
+function MapLabels.Shows(visible, total)
+    return visible * 2 >= total
+end
+
 function MapLabels:Hide()
     if self.root ~= nil then
         self.root.hidden = true
@@ -153,7 +158,7 @@ function MapLabels:Update(items, obstacles, width, height, edgePadding)
         if positions[index] then visible = visible + 1 end
     end
     -- Apply this after all placement attempts, without affecting crop planning.
-    self.root.hidden = visible * 2 < #measured
+    self.root.hidden = not MapLabels.Shows(visible, #measured)
     local active = {}
     for index, item in ipairs(measured) do
         local rect = positions[index]

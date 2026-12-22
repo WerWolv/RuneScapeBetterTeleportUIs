@@ -180,7 +180,9 @@ function MapMenu:TryExpandNameLabelCrop(layout, reservedWidth, allowWrap, unifor
     items, obstacles = self:NameLabelItems(proposed, background)
     local inset = { left = -edgePadding, right = -edgePadding, top = -edgePadding, bottom = -edgePadding }
     local nextPositions, nextMeasured = self.nameLabels:Plan(items, obstacles, width, height, inset, allowWrap, uniformOnly)
-    if count(nextPositions, nextMeasured) > visible then
+    -- Never grow the window for labels that would be hidden anyway.
+    local nextVisible = count(nextPositions, nextMeasured)
+    if nextVisible > visible and MapLabels.Shows(nextVisible, #nextMeasured) then
         menu.labelCrop = expanded
         layout.width, layout.height = width, height
         layout.contentWidth = math.max(layout.contentWidth or 0, width)
