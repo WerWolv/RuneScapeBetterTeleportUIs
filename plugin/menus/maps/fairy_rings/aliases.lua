@@ -1,30 +1,11 @@
-local text = require("impl/text")
-local aliases = {}
-
--- Read the original comma-separated format as well as escaped, individually registered aliases.
-function aliases.Parse(value)
+local function targets()
     local result = {}
-    local escaped = value:sub(1, 3) == "v2\n"
 
-    for line in value:gmatch("[^\r\n]+") do
-        local code, names = line:match("^([ABCD][IJKL][PQRS])=(.*)$")
-
-        if code ~= nil then
-            result[code] = result[code] or {}
-
-            for rawName in names:gmatch("[^,]+") do
-                local name = rawName
-                if escaped then
-                    name = name:gsub("%%(%x%x)", function(hex)
-                        return string.char(tonumber(hex, 16))
-                    end)
-                end
-
-                name = text.Clean(name)
-
-                if name ~= "" then
-                    result[code][#result[code] + 1] = name
-                end
+    for first in ("ABCD"):gmatch(".") do
+        for middle in ("IJKL"):gmatch(".") do
+            for last in ("PQRS"):gmatch(".") do
+                local code = first .. middle .. last
+                result[#result + 1] = { key = code, name = code }
             end
         end
     end
@@ -32,30 +13,9 @@ function aliases.Parse(value)
     return result
 end
 
-function aliases.Serialize(entries)
-    local lines = {}
-
-    for code, names in pairs(entries) do
-        local encoded = {}
-
-        for _, name in ipairs(names) do
-            encoded[#encoded + 1] = name:gsub("[%%,\r\n]", function(character)
-                return string.format("%%%02X", character:byte())
-            end)
-        end
-
-        if #encoded > 0 then
-            lines[#lines + 1] = code .. "=" .. table.concat(encoded, ",")
-        end
-    end
-
-    table.sort(lines)
-    return "v2\n" .. table.concat(lines, "\n")
-end
-
 -- Taken with permission from https://github.com/PrettyRS/fairyrings/blob/main/aliases.lua
 -- Original code is licensed under BSD 3-Clause which may be found under licenses/PRETTYRS_FAIRYRINGS_LICENSE
-aliases.searchAliases = {
+local builtins = {
     AIQ = {
         "port sarim",
         "rimmington",
@@ -276,4 +236,10 @@ aliases.searchAliases = {
     }
 }
 
-return aliases
+return {
+    setting = "fairyRingAliases",
+    targetLabel = "Ring code",
+    targetWidth = 100,
+    targets = targets,
+    builtins = builtins,
+}

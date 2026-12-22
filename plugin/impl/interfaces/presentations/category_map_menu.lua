@@ -8,6 +8,7 @@ local settings = require("impl/settings")
 local text = require("impl/text")
 local ScrollInput = require("impl/ui/scroll_input")
 local cleanup = require("impl/cleanup")
+local Aliases = require("impl/aliases")
 local ContentLayer = require("impl/ui/content_layer")
 
 local CategoryMap = {}
@@ -27,7 +28,7 @@ local function sprite(parent, spriteID)
 end
 
 -- Establish ownership before constructing widgets, so partial failures can be released.
-function Filters.New(parent, categories, rows)
+function Filters.New(parent, categories, aliases, rows)
     local mount = ContentLayer.New(parent)
     local root = mount.root
     root.clickthrough = false
@@ -43,6 +44,8 @@ function Filters.New(parent, categories, rows)
         mount = mount,
         entries = {},
         definition = categories,
+        aliases = Aliases.New(aliases),
+        aliasSetting = aliases.setting,
         categories = TeleportCategories.New(categories, destinations),
     }, Filters)
 end
@@ -102,6 +105,7 @@ function Filters:Build(rows)
         self.entries[#self.entries + 1] = {
             destination = row.destination,
             hidden = row.destination.hidden,
+            key = row.destination.categoryKey,
             names = {
                 row.name,
                 row.destination.nameOverride or row.name,
@@ -151,7 +155,8 @@ function Filters:Update()
     local query = text.Trim(self.search:GetText()):lower()
     local categoriesChanged, choicesChanged = self.categories:Update(settings.Get(self.definition.setting))
     local selected = self.categories.selected
-    local changed = categoriesChanged or query ~= self.query or selected ~= self.selected
+    local aliasesChanged = self.aliases:Update(settings.Get(self.aliasSetting))
+    local changed = categoriesChanged or aliasesChanged or query ~= self.query or selected ~= self.selected
 
     if choicesChanged then
         self:BuildCategoryButtons()
@@ -166,7 +171,16 @@ function Filters:Update()
     for _, entry in ipairs(self.entries) do
         local destination = entry.destination
         destination.hidden = entry.hidden or not self.categories:Includes(destination)
-        destination.searchMatch = text.FuzzyScore(entry.names, query, false) ~= nil
+
+        if aliasesChanged then
+            entry.terms = { table.unpack(entry.names) }
+
+            for _, alias in ipairs(self.aliases:Get(entry.key)) do
+                entry.terms[#entry.terms + 1] = alias
+            end
+        end
+
+        destination.searchMatch = text.FuzzyScore(entry.terms, query, false) ~= nil
     end
 
     self.query = query
@@ -233,7 +247,9 @@ function CategoryMap:BeginVisuals()
 
     MapMenu.BeginVisuals(self)
 
-    self.filters = Filters.New(self.session.content, self.categoryDefinition, self.session.rows)
+    self.filters = Filters.New(
+        self.session.content, self.categoryDefinition, self.aliasDefinition, self.session.rows
+    )
     self.filters:Build(self.session.rows)
 end
 
@@ -309,12 +325,13 @@ end
 
 -- Compose presentation onto a native interface without changing its discovery/matching.
 return {
-    Create = function(interface, key, categories)
+    Create = function(interface, key, categories, aliases)
         local class = MapMenu.Create(interface, key)
         for name, method in pairs(CategoryMap) do
             class[name] = method
         end
         class.categoryDefinition = categories
+        class.aliasDefinition = aliases
         return class
     end,
 }

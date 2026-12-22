@@ -1,10 +1,10 @@
 local StringSetting = require("impl/settings/string")
-local aliases = require("menus/maps/fairy_rings/fairy_ring_aliases")
+local Aliases = require("impl/aliases")
 local text = require("impl/text")
 local ScrollInput = require("impl/ui/scroll_input")
 local cleanup = require("impl/cleanup")
 
-local FairyRingAliases = StringSetting:Extend()
+local AliasSetting = StringSetting:Extend()
 
 local function clearButtons(editor)
     for index = 1, #editor.buttons do
@@ -13,24 +13,29 @@ local function clearButtons(editor)
     editor.buttons = {}
 end
 
-function FairyRingAliases:CreateControl(host)
+function AliasSetting:GetSelectedTarget()
+    local editor = self.control
+
+    return editor.targets[editor.destination:GetSelectedID()]
+end
+
+function AliasSetting:CreateControl(host)
     self:AddLabel(host)
     self:AddDescription(host)
 
-    local codes = {}
+    local definition = self.definition.aliases
+    local targets = definition.targets()
+    local targetWidth = definition.targetWidth
+    local labels, names = {}, {}
 
-    for first in ("ABCD"):gmatch(".") do
-        for middle in ("IJKL"):gmatch(".") do
-            for last in ("PQRS"):gmatch(".") do
-                codes[#codes + 1] = first .. middle .. last
-            end
-        end
+    for index, target in ipairs(targets) do
+        labels[index], names[target.key] = target.name, target.name
     end
 
-    local editor = { parent = host.content, codes = codes, buttons = {} }
+    local editor = { parent = host.content, targets = targets, names = names, buttons = {} }
     editor.field = host:AddTextField({
         placeholder = "Alias name",
-        width = -206,
+        width = -(targetWidth + 106),
         widthAnchor = 1,
         onChange = function()
             if self.control == editor and not editor.closed then
@@ -40,16 +45,16 @@ function FairyRingAliases:CreateControl(host)
     })
 
     host:AddSprite(id.Sprite.V2_BOOK_ARROWS_4, {
-        inline = true, x = -184, xAnchor = 1, width = 24, height = 24, offsetY = 3,
+        inline = true, x = -(targetWidth + 84), xAnchor = 1, width = 24, height = 24, offsetY = 3,
     })
 
     editor.destination = host:AddComboBox({
-        entries = codes,
+        entries = labels,
         selectedID = 1,
         inline = true,
-        x = -152,
+        x = -(targetWidth + 52),
         xAnchor = 1,
-        width = 100,
+        width = targetWidth,
         onChange = function()
             if self.control == editor and not editor.closed then
                 self:UpdateRegisterButton()
@@ -94,7 +99,7 @@ function FairyRingAliases:CreateControl(host)
     end
 
     host:AddText({ text = "Alias", height = 24 })
-    host:AddText({ text = "Ring code", inline = true, x = -146, xAnchor = 1, width = 90, height = 24 })
+    host:AddText({ text = definition.targetLabel, inline = true, x = -(targetWidth + 46), xAnchor = 1, width = targetWidth - 10, height = 24 })
 
     local list = host:AddList({ height = 150, entryHeight = 30 })
     editor.list = list
@@ -122,31 +127,37 @@ function FairyRingAliases:CreateControl(host)
     return editor
 end
 
-function FairyRingAliases:GetAliasError(name, code)
+-- On a full-height page the list takes whatever the registration row leaves.
+function AliasSetting:Layout(width, height)
+    local list = self.control.list
+
+    list:SetSize(width, math.max(1, height - list.root.y))
+end
+
+function AliasSetting:GetAliasError(name, target)
     if name == "" then
         return "Enter an alias name."
     end
 
-    if code == nil then
-        return "Choose a ring code."
+    if target == nil then
+        return "Choose a " .. self.definition.aliases.targetLabel:lower() .. "."
     end
 
-    for _, existing in ipairs(self.control.entries[code] or {}) do
+    for _, existing in ipairs(self.control.entries[target.key] or {}) do
         if existing:lower() == name:lower() then
-            return "This alias is already registered for " .. code .. "."
+            return "This alias is already registered for " .. target.name .. "."
         end
     end
 end
 
-function FairyRingAliases:UpdateRegisterButton()
+function AliasSetting:UpdateRegisterButton()
     local editor = self.control
     if editor == nil or editor.closed then
         return
     end
 
     local name = text.Clean(editor.field:GetText())
-    local code = editor.codes[editor.destination:GetSelectedID()]
-    local message = self:GetAliasError(name, code)
+    local message = self:GetAliasError(name, self:GetSelectedTarget())
 
     editor.register:SetDisabled(message ~= nil)
 
@@ -167,44 +178,46 @@ function FairyRingAliases:UpdateRegisterButton()
     end
 end
 
-function FairyRingAliases:RegisterAlias()
+function AliasSetting:RegisterAlias()
     local editor = self.control
     local name = text.Clean(editor.field:GetText())
-    local code = editor.codes[editor.destination:GetSelectedID()]
+    local target = self:GetSelectedTarget()
 
-    if self:GetAliasError(name, code) ~= nil then
+    if self:GetAliasError(name, target) ~= nil then
         self:UpdateRegisterButton()
 
         return
     end
 
-    editor.entries[code] = editor.entries[code] or {}
-    editor.entries[code][#editor.entries[code] + 1] = name
-    self:Set(aliases.Serialize(editor.entries))
+    local entries = editor.entries
+    entries[target.key] = entries[target.key] or {}
+    entries[target.key][#entries[target.key] + 1] = name
+    self:Set(Aliases.Serialize(entries))
     editor.field:SetText("", false)
     self:UpdateRegisterButton()
 end
 
-function FairyRingAliases:RemoveAlias(code, index)
-    table.remove(self.control.entries[code], index)
-    self:Set(aliases.Serialize(self.control.entries))
+function AliasSetting:RemoveAlias(key, index)
+    table.remove(self.control.entries[key], index)
+    self:Set(Aliases.Serialize(self.control.entries))
 end
 
-function FairyRingAliases:UpdateControl()
+function AliasSetting:UpdateControl()
     local editor = self.control
-    editor.entries = aliases.Parse(self.value)
+    editor.entries = Aliases.Parse(self.value)
 
+    local targetWidth = self.definition.aliases.targetWidth
     local rows = {}
 
-    for code, names in pairs(editor.entries) do
+    for key, names in pairs(editor.entries) do
         for index, name in ipairs(names) do
-            rows[#rows + 1] = { label = name, code = code, index = index }
+            rows[#rows + 1] = { label = name, key = key, target = editor.names[key] or key, index = index }
         end
     end
 
     table.sort(rows, function(a, b)
         if a.label:lower() == b.label:lower() then
-            return a.code < b.code
+            return a.target < b.target
         end
 
         return a.label:lower() < b.label:lower()
@@ -215,16 +228,16 @@ function FairyRingAliases:UpdateControl()
 
     for index, row in ipairs(editor.list.rows) do
         local entry = rows[index]
-        row.label:SetSize(-144, 30, 1)
+        row.label:SetSize(-(targetWidth + 44), 30, 1)
         row.label.clickthrough = true
 
         prettyui.Text.new(row.root, {
-            text = entry.code, x = -128, xAnchor = 1, width = 80, height = 30,
+            text = entry.target, x = -(targetWidth + 28), xAnchor = 1, width = targetWidth - 20, height = 30,
         }).clickthrough = true
 
         local button = prettyui.SpriteButton.new(row.root, "TRASH", function()
             if self.control == editor and not editor.closed then
-                self:RemoveAlias(entry.code, entry.index)
+                self:RemoveAlias(entry.key, entry.index)
             end
         end, {
             x = -30, y = 3, xAnchor = 1, width = 24, height = 24,
@@ -237,4 +250,4 @@ function FairyRingAliases:UpdateControl()
     self:UpdateRegisterButton()
 end
 
-return FairyRingAliases
+return AliasSetting

@@ -3,6 +3,24 @@
 -- A group's widget can replace the standard group renderer with a custom module.
 -- Interface rows can declare details = { groups... } to open a cog-wheel subpage.
 -- dependsOn = "<boolean key>" indents a setting and disables it while its parent is off.
+-- Aliases get their own full-height detail section.
+local function aliasGroup(aliases)
+    return {
+        section = "Aliases",
+        fillHeight = true,
+        label = "Custom search aliases",
+        description = "Register custom aliases for each teleport destination",
+        settings = {
+            {
+                key = aliases.setting,
+                type = "impl/settings/aliases",
+                default = "",
+                aliases = aliases,
+            },
+        },
+    }
+end
+
 local interfaceSettings = {
     ["maps/tirannwn_quiver"] = {
         {
@@ -14,7 +32,7 @@ local interfaceSettings = {
                     label = "Death altar teleport count display",
                     description = "How the number of remaining teleports should be displayed in the interface",
                     choices = {
-                        { value = "default", label = "Bottom left text box (game default)" },
+                        { value = "default", label = "Bottom left (default)" },
                         { value = "gem", label = "On gem" },
                         { value = "textbox", label = "Textbox above gem" },
                     },
@@ -25,25 +43,27 @@ local interfaceSettings = {
     },
     ["maps/fairy_rings/fairy_rings"] = {
         {
+            section = "Options",
             label = "Interface",
             settings = {
                 {
                     key = "fairyRingMapByDefault",
                     type = "boolean",
                     label = "Use map by default",
-                    description = "When disabled, opens the enhanced regular UI instead. Applies the next time you open Fairy Rings.",
+                    description = "When disabled, opens the enhanced regular UI instead",
                     default = true,
                 },
                 {
                     key = "showFairyRingMapCodes",
                     type = "boolean",
                     label = "Show fairy ring codes",
-                    description = "Displays codes on map icons and Other destinations buttons. When disabled, the list uses compact name-only rows.",
+                    description = "Displays codes on map icons and Other destinations buttons",
                     default = false,
                 },
             },
         },
         {
+            section = "Options",
             label = "Search",
             settings = {
                 {
@@ -62,20 +82,11 @@ local interfaceSettings = {
                 },
             },
         },
-        {
-            label = "Custom search aliases",
-            description = "Register custom aliases for each teleport destination",
-            settings = {
-                {
-                    key = "fairyRingAliases",
-                    type = "impl/settings/fairy_ring_aliases",
-                    default = "",
-                },
-            },
-        },
+        aliasGroup(require("menus/maps/fairy_rings/aliases")),
     },
     ["maps/jewellery_box/jewellery_box"] = {
         {
+            section = "Categories",
             label = "Custom teleport categories",
             description = "Create categories and choose the teleports included in each one",
             fillHeight = true,
@@ -88,9 +99,11 @@ local interfaceSettings = {
                 },
             },
         },
+        aliasGroup(require("menus/maps/jewellery_box/aliases")),
     },
     ["maps/teleport_nexus/teleport_nexus"] = {
         {
+            section = "Categories",
             label = "Custom teleport categories",
             description = "Create categories and choose the teleports included in each one",
             fillHeight = true,
@@ -103,6 +116,7 @@ local interfaceSettings = {
                 },
             },
         },
+        aliasGroup(require("menus/maps/teleport_nexus/aliases")),
     },
 }
 
@@ -194,14 +208,14 @@ return {
                 key = "debugMatching",
                 type = "boolean",
                 label = "Debug interface matching",
-                description = "Logs why an open interface was not matched.",
+                description = "Logs why an open interface was not matched",
                 default = false,
             },
             {
                 key = "debugDumpInterfaceOptions",
                 type = "boolean",
                 label = "Dump interface options",
-                description = "Logs interface options as Lua translation mappings.",
+                description = "Logs interface options as Lua translation mappings",
                 default = false,
             },
         },

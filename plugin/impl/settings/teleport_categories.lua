@@ -135,7 +135,8 @@ end
 -- Both panes always fill the available height, including while validating names.
 function CategorySetting:Layout(width, height)
     local editor = self.control
-    local split = math.floor(width * 0.36)
+    -- The list takes whatever the grid's whole columns leave over.
+    local split = width - IconGrid.FitWidth(width - math.floor(width * 0.36))
     local bodyHeight = math.max(1, height)
 
     local listY = rowHeight + 4

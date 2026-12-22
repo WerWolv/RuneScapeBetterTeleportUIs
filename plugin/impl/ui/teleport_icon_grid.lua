@@ -7,7 +7,7 @@ local cleanup = require("impl/cleanup")
 local IconGrid = {}
 IconGrid.__index = IconGrid
 
-local size, gap, padding = 40, 6, 4
+local size, gap, padding, scrollbarSpace = 40, 6, 4, 16
 
 -- Reusable inventory-style picker for either native spell sprites or item artwork.
 function IconGrid.New(parent)
@@ -86,12 +86,21 @@ function IconGrid:Build(entries, onClick)
     end
 end
 
+local function columnCount(width)
+    return math.max(1, math.floor((width - padding * 2 - scrollbarSpace + gap) / (size + gap)))
+end
+
+-- The narrowest width showing as many columns as the given one, without leftover space.
+function IconGrid.FitWidth(width)
+    return columnCount(width) * (size + gap) - gap + padding * 2 + scrollbarSpace
+end
+
 function IconGrid:Layout(x, y, width, height)
     self.root:SetPos(x, y)
     self.view:SetSize(width, height)
 
     -- Reserve scrollbar space consistently so a resize cannot oscillate between column counts.
-    local columns = math.max(1, math.floor((width - padding * 2 - 16 + gap) / (size + gap)))
+    local columns = columnCount(width)
 
     for index, slot in ipairs(self.slots) do
         slot.root:SetPos(

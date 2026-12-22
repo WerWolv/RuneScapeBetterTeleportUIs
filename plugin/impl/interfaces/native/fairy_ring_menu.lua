@@ -1,7 +1,8 @@
 local TeleportMenu = require("impl/teleport_menu")
 local text = require("impl/text")
 local settings = require("impl/settings")
-local aliases = require("menus/maps/fairy_rings/fairy_ring_aliases")
+local Aliases = require("impl/aliases")
+local aliasDefinition = require("menus/maps/fairy_rings/aliases")
 
 local FairyRingMenu = TeleportMenu:Extend()
 FairyRingMenu.interface = FairyRingMenu
@@ -35,7 +36,7 @@ end
 local component = FairyRingMenu.Component
 local plainText = FairyRingMenu.PlainText
 local destinations, destinationCount
-local aliasValue, cachedAliases
+local aliases = Aliases.New(aliasDefinition)
 
 -- Codes identify destinations in every language, including ordered multi-code routes.
 function FairyRingMenu.Destinations()
@@ -75,11 +76,7 @@ function FairyRingMenu.ReadLogRows()
         return rows
     end
 
-    local value = settings.Get("fairyRingAliases")
-    if cachedAliases == nil or aliasValue ~= value then
-        cachedAliases, aliasValue = aliases.Parse(value), value
-    end
-    local customAliases = cachedAliases
+    aliases:Update(settings.Get(aliasDefinition.setting))
     local cachedDestinations = FairyRingMenu.Destinations()
 
     locations:IterateDynamicComponents(function(location)
@@ -122,11 +119,7 @@ function FairyRingMenu.ReadLogRows()
                     for code in codes:gmatch("%a%a%a") do
                         row.codes[#row.codes + 1] = code
 
-                        for _, alias in ipairs(aliases.searchAliases[code:upper()] or {}) do
-                            row.text[#row.text + 1] = plainText(alias)
-                        end
-
-                        for _, alias in ipairs(customAliases[code:upper()] or {}) do
+                        for _, alias in ipairs(aliases:Get(code:upper())) do
                             row.text[#row.text + 1] = text.Trim(plainText(alias))
                         end
                     end

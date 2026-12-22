@@ -3,9 +3,10 @@ local backgrounds = require("definitions/backgrounds")
 local descriptions = require("definitions/descriptions")
 local categoryMap = require("impl/interfaces/presentations/category_map_menu")
 local categories = require("menus/maps/teleport_nexus/categories")
+local aliases = require("menus/maps/teleport_nexus/aliases")
 local text = require("impl/text")
 
-local TeleportNexus = categoryMap.Create(PortalNexusMenu, "teleportNexus", categories)
+local TeleportNexus = categoryMap.Create(PortalNexusMenu, "teleportNexus", categories, aliases)
 
 local function destination(buttonID, x, y, category)
     return {

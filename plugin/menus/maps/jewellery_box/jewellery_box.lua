@@ -3,9 +3,10 @@ local backgrounds = require("definitions/backgrounds")
 local teleportIcons = require("definitions/teleport_icons")
 local categoryMap = require("impl/interfaces/presentations/category_map_menu")
 local categories = require("menus/maps/jewellery_box/categories")
+local aliases = require("menus/maps/jewellery_box/aliases")
 local text = require("impl/text")
 
-local JewelleryBox = categoryMap.Create(TeleportListMenu, "jewelleryBox", categories)
+local JewelleryBox = categoryMap.Create(TeleportListMenu, "jewelleryBox", categories, aliases)
 
 local jewellery = {
     [id.DBRow.TELEPORT_LIST_CATEGORY_JEWELLERY_DUELLING] = teleportIcons.jewellery.goldEmerald,

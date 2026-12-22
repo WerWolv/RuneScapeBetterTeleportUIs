@@ -4,6 +4,9 @@ local cleanup = require("impl/cleanup")
 local Page = {}
 Page.__index = Page
 
+local sidebarY, sidebarWidth, buttonHeight, buttonGap = 8, 88, 20, 2
+local separatorX, separatorWidth = sidebarWidth + 6, 5
+
 -- Each page keeps its controls alive while navigation only changes visibility.
 function Page.New(parent, groups, navigationParent, previous)
     local self = setmetatable({
@@ -12,6 +15,9 @@ function Page.New(parent, groups, navigationParent, previous)
         mountedGroups = {},
         previous = previous,
         details = {},
+        sectionPages = {},
+        sections = {},
+        sectionButtons = {},
         navigationParent = navigationParent,
     }, Page)
 
@@ -44,7 +50,78 @@ function Page.New(parent, groups, navigationParent, previous)
     return self
 end
 
+-- Detail groups naming a section each get a page of their own, so full-height editors
+-- can fill it. Buttons on the left keep this level distinct from the main tab bar.
+function Page:MountSections()
+    local choices, groups = {}, {}
+
+    for _, group in ipairs(self.groups) do
+        local name = group.definition.section
+
+        if groups[name] == nil then
+            choices[#choices + 1] = name
+            groups[name] = {}
+        end
+
+        group.sectioned = true
+        table.insert(groups[name], group)
+    end
+
+    self.view:SetScrollable(false)
+
+    local function select(name)
+        for section, page in pairs(self.sections) do
+            self.sectionButtons[section]:SetActive(section == name)
+
+            if section ~= name then
+                page:Hide()
+            end
+        end
+
+        self.sections[name]:Show()
+    end
+
+    self.separator = prettyui.NewComponent(ui.Sprite, self.root, { categoryID = "auto" })
+    self.separator.spriteID = id.Sprite.RS3_MODAL_WINDOW_1_SIDE_TILE
+    self.separator.isTiling = true
+    self.separator.clickthrough = true
+    self.separator:SetPos(separatorX, 0)
+    self.separator:SetSize(separatorWidth, 0, 0, 1)
+
+    for index, name in ipairs(choices) do
+        self.sectionButtons[name] = prettyui.SimpleButton.new(self.root, name, function()
+            if not self.closed then
+                select(name)
+            end
+        end, {
+            categoryID = "auto",
+            x = 0,
+            y = sidebarY + (index - 1) * (buttonHeight + buttonGap),
+            width = sidebarWidth,
+            height = buttonHeight,
+            active = index == 1,
+        })
+        -- SimpleButton has no font option; shrink its label to suit the slim buttons.
+        self.sectionButtons[name].content.font = id.Font.MUSEO_SANS_11PT_REGULAR
+
+        -- Register before Mount so partially constructed pages are also released.
+        local page = Page.New(self.root, groups[name], self.navigationParent)
+        self.sectionPages[index] = page
+        self.sections[name] = page
+        page.root:SetPos(separatorX + separatorWidth, 0)
+        page.root:SetSize(-(separatorX + separatorWidth), 0, 1, 1)
+        page.root.hidden = index > 1
+        page:Mount()
+    end
+
+    self:Refresh()
+end
+
 function Page:Mount()
+    if self.previous ~= nil and self.groups[1].definition.section ~= nil then
+        return self:MountSections()
+    end
+
     local y = 8
 
     for _, group in ipairs(self.groups) do
@@ -116,8 +193,14 @@ function Page:Refresh()
 
     self.view:Refresh()
 
-    for _, group in ipairs(self.groups) do
-        group:Refresh()
+    if #self.sectionPages > 0 then
+        for _, page in ipairs(self.sectionPages) do
+            page:Refresh()
+        end
+    else
+        for _, group in ipairs(self.groups) do
+            group:Refresh()
+        end
     end
 
     for _, page in pairs(self.details) do
@@ -136,6 +219,10 @@ function Page:Destroy()
         cleanup.Release(self.details, key)
     end
 
+    for index = 1, #self.sectionPages do
+        cleanup.Release(self.sectionPages, index)
+    end
+
     for _, group in ipairs(self.mountedGroups) do
         cleanup.Try("unmount settings group", function()
             group:Unmount()
@@ -143,12 +230,20 @@ function Page:Destroy()
     end
 
     cleanup.Release(self, "back")
+    for name in pairs(self.sectionButtons) do
+        cleanup.Release(self.sectionButtons, name)
+    end
+
+    cleanup.Release(self, "separator")
     cleanup.Release(self, "view")
     cleanup.Release(self, "mount")
 
     self.root = nil
     self.mountParent = nil
     self.details = {}
+    self.sectionPages = {}
+    self.sections = {}
+    self.sectionButtons = {}
     self.mountedGroups = {}
 end
 
