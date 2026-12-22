@@ -344,7 +344,7 @@ function ModalChoiceMenu:GetTransitionState(nextMenu, match)
         top = session.top,
         right = session.right,
         bottom = session.bottom,
-        windowCenter = session.windowPlacement:GetCenter(),
+        windowCenter = session.windowPlacement.center,
     }
 end
 
