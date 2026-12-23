@@ -4,7 +4,7 @@ local userSettings = require("impl/settings")
 local MenuUIToggle = require("impl/ui/menu_ui_toggle")
 local log = require("impl/log")
 local cleanup = require("impl/cleanup")
-local windowFixes = require("impl/interfaces/native/window_fixes")
+local windowFixes = require("impl/window/fixes")
 
 local teleportMaps = {}
 local interfaces
