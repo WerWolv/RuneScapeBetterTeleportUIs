@@ -41,6 +41,22 @@ local function indexEntries(entries)
     return literals, patterns
 end
 
+-- Groups whose entries never change can set cacheIndex to only index them once per language.
+local function groupIndex(group)
+    if not group.cacheIndex then
+        return indexEntries(group.entries)
+    end
+
+    local language = translations.Current()
+
+    if group.index == nil or group.index.language ~= language then
+        local literals, patterns = indexEntries(group.entries)
+        group.index = { language = language, literals = literals, patterns = patterns }
+    end
+
+    return group.index.literals, group.index.patterns
+end
+
 -- Format detected labels in a stable order for readable matching diagnostics.
 function matcher.LabelSummary(labels)
     local names = {}
@@ -68,7 +84,7 @@ function matcher.Match(snapshot, group, validate)
 
     local rows, matched = {}, {}
     local background, hasVisibleDestination
-    local literals, patterns = indexEntries(group.entries)
+    local literals, patterns = groupIndex(group)
 
     for _, native in ipairs(snapshot.nativeRows) do
         local name, entryKey, matchPattern

@@ -116,10 +116,10 @@ function NativeMiniMenu:New()
     entries["Cancel"] = { hidden = true }
 
     -- The matcher rejects menus with only hidden entries, so look keys up without that flag.
-    menu.entryKeys = {}
+    menu.entryKeys = { entries = {}, cacheIndex = true }
 
     for key, entry in pairs(entries) do
-        menu.entryKeys[key] = { nativeLabel = entry.nativeLabel }
+        menu.entryKeys.entries[key] = { nativeLabel = entry.nativeLabel }
     end
 
     return menu
@@ -130,7 +130,7 @@ end
 function NativeMiniMenu:FindEntry(option)
     local function find(label)
         local match = matcher.Match({ nativeRows = { { index = 1, labels = { [label] = true } } } },
-            { entries = self.entryKeys }, function() return true end)
+            self.entryKeys, function() return true end)
 
         return match and self.definition.entries[match.rows[1].entryKey]
     end
@@ -384,10 +384,13 @@ function NativeMiniMenu:BeginInterface()
     session.minimumWidth = math.min(session.minimumWidth, session.rowWidth)
 
     -- Stay inside the area the menu opened with. Presentations keep a margin of 16.
-    local scale = labelSettings.Enabled(self.definition) and labelReserve or 1
+    -- Cropped maps start smaller, as they can grow to fit their labels.
+    local canGrow = labelSettings.Enabled(self.definition) and not self.definition.noBackgroundCrop
+    local scale = canGrow and labelReserve or 1
     session.left, session.top, session.right, session.bottom = 0, 0, 0, 0
     session.maxWidth, session.maxHeight = session.rowWidth, session.listHeight - session.optionsHeight - mapPadding * 2
-    session.layoutWidth = math.floor(session.maxWidth * scale) + 16
+    -- Always allow the map to be as wide as the options above it.
+    session.layoutWidth = math.max(math.floor(session.maxWidth * scale), session.minimumWidth) + 16
     session.layoutHeight = math.floor(session.maxHeight * scale) + 16
 
     -- The menu opened around the cursor and has to stay below it when it gets smaller.
@@ -429,6 +432,9 @@ end
 function NativeMiniMenu:LayoutWindow(width, height)
     local session = self.session
     local frame, window, list = session.frame, session.window, session.list
+    -- Centre content that is narrower than the options above it.
+    local contentWidth = width
+    width = math.max(width, session.minimumWidth)
 
     -- Matches starts a new session if the client has changed the layout since.
     if session.applied ~= nil and session.width == width and session.height == height then
@@ -472,8 +478,9 @@ function NativeMiniMenu:LayoutWindow(width, height)
         current.frame = session.applied
     end
 
-    session.content:SetPos(list.left + session.rowX, list.top + session.rowY + session.optionsHeight + mapPadding)
-    session.content:SetSize(width, height)
+    session.content:SetPos(list.left + session.rowX + math.floor((width - contentWidth) / 2),
+        list.top + session.rowY + session.optionsHeight + mapPadding)
+    session.content:SetSize(contentWidth, height)
     session.content:MoveToFront()
 end
 

@@ -274,6 +274,7 @@ function ModelSlotMenu:BeginVisuals()
 end
 
 -- Menus can set columns and rows; otherwise use a fixed minimum grid size.
+-- They can also set a scale to make the cards smaller.
 function ModelSlotMenu:CalculateLayout()
     local session = self.session
     local columns = self.definition.columns or 5
@@ -303,7 +304,7 @@ function ModelSlotMenu:CalculateLayout()
         return cached.layout
     end
 
-    local scale = math.max(0.01, math.min(1, availableWidth / gridWidth))
+    local scale = math.max(0.01, math.min(self.definition.scale or 1, availableWidth / gridWidth))
     local nameHeight, artworkHeight, verticalGap, rowLabelHeights
 
     -- Text does not scale with the models. Wrap at the displayed width and reserve its full height.
@@ -610,7 +611,7 @@ function ModelSlotMenu:GetHovered()
     end
 
     for _, row in ipairs(self.session.rows) do
-        local target = row.disabled and row.inputBlocker or row.click
+        local target = row.disabled and row.inputBlocker or row.click or row.native.hoverTarget
         if not row.destination.hidden and target.visibleGlobal and target.isMouseOver then
             return row.name
         end
