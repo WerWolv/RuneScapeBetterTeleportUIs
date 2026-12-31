@@ -344,7 +344,7 @@ function ModalChoiceMenu:GetTransitionState(nextMenu, match)
         top = session.top,
         right = session.right,
         bottom = session.bottom,
-        windowCenter = session.windowPlacement.center,
+        windowCenter = session.windowPlacement.anchor,
     }
 end
 
@@ -405,7 +405,7 @@ function ModalChoiceMenu:BeginInterface(placement)
         initialCenter = self.independentWindowCenter
     end
     session.windowPlacement = WindowPlacement.New(window, session.hostContainers[1],
-        initialCenter, session.windowFix.sharePosition)
+        initialCenter, session.windowFix.sharePosition, native.customWindow)
 
     -- Include headings outside the window, which UpdateTitle can also modify.
     local controls, visited = {}, {}
@@ -893,7 +893,7 @@ function ModalChoiceMenu:ReleaseInterface()
     if placement ~= nil and not placement.sharePosition and placement.appliedHost ~= nil then
         -- Keep opted-out presentations where they were dragged across toggles,
         -- while restoration returns their borrowed host to its native position.
-        self.independentWindowCenter = { x = placement.center.x, y = placement.center.y }
+        self.independentWindowCenter = placement.anchor
     end
     WindowPlacement.Release(self.session)
     cleanup.Release(self.session, "windowFix")
