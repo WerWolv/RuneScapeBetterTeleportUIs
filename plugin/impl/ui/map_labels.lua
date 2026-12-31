@@ -12,7 +12,7 @@ local pointerSides = { "top", "left", "right", "bottom" }
 
 function MapLabels.New(parent)
     return setmetatable({
-        parent = parent, labels = {}, obstacles = {}, measurements = {}, plans = {}, planCount = 0,
+        parent = parent, labels = {}, visible = {}, obstacles = {}, measurements = {}, plans = {}, planCount = 0,
     }, MapLabels)
 end
 
@@ -42,15 +42,15 @@ function MapLabels.Shows(visible, total)
 end
 
 function MapLabels:Hide()
+    self.visible = {}
+
     if self.root ~= nil then
         self.root.hidden = true
     end
 end
 
 function MapLabels:IsVisible(key)
-    local label = self.labels[key]
-    return self.root ~= nil and not self.root.hidden
-        and label ~= nil and not label.root.hidden
+    return self.visible[key] == true
 end
 
 -- Keep words intact, including UTF-8 names. Each alternative includes the frame.
@@ -158,7 +158,9 @@ function MapLabels:Update(items, obstacles, width, height, edgePadding)
         if positions[index] then visible = visible + 1 end
     end
     -- Apply this after all placement attempts, without affecting crop planning.
-    self.root.hidden = not MapLabels.Shows(visible, #measured)
+    local shown = MapLabels.Shows(visible, #measured)
+    self.root.hidden = not shown
+    self.visible = {}
     local active = {}
     for index, item in ipairs(measured) do
         local rect = positions[index]
@@ -182,6 +184,7 @@ function MapLabels:Update(items, obstacles, width, height, edgePadding)
             end
             label:SetAlpha(item.alpha or 1)
             active[item.key] = true
+            self.visible[item.key] = shown
             label.root.hidden = false
             if label.x ~= rect.x or label.y ~= rect.y then
                 label.root:SetPos(rect.x, rect.y)
@@ -203,7 +206,7 @@ end
 
 function MapLabels:Destroy()
     cleanup.Release(self, "root")
-    self.labels, self.obstacles = {}, {}
+    self.labels, self.visible, self.obstacles = {}, {}, {}
     self.measurements, self.plans, self.planCount = {}, {}, 0
 end
 

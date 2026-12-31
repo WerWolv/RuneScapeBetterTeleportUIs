@@ -841,17 +841,6 @@ function ModalChoiceMenu:BindScrollInput(handler)
     end
 end
 
--- Maps and slot menus share native tooltip attachments and hover selection.
-function ModalChoiceMenu:UpdateTooltips(hovered)
-    for name, tooltip in pairs(self.session.tooltips) do
-        if name == hovered then
-            tooltip:Show()
-        else
-            tooltip:Hide()
-        end
-    end
-end
-
 -- Remove plugin hooks before restoring surviving native controls to their client layout.
 function ModalChoiceMenu:ReleaseTooltips()
     if self.session == nil then

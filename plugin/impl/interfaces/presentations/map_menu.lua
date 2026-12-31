@@ -5,6 +5,7 @@ local ButtonIcon = require("impl/ui/button_icon")
 local constants = require("definitions/constants")
 local cleanup = require("impl/cleanup")
 local NativeLayout = require("impl/interfaces/native/native_layout")
+local nativeHelpers = require("impl/interfaces/native/native_helpers")
 local MapLabels = require("impl/ui/map_labels")
 local settings = require("impl/settings")
 local HotkeyBadge = require("impl/ui/hotkey_badge")
@@ -13,6 +14,31 @@ local labelSettings = require("impl/map_label_settings")
 
 local MapMenu = {}
 local hitboxScale = 0.75
+local tooltipOffset = { x = 12, below = 20, above = 8 }
+local tooltipMargin = 6
+
+-- Keep the tooltip next to the actual cursor, as hover events don't reach every target.
+-- PrettyUI slides it along the edges of its parent. Only choose between below and above the
+-- cursor once per hover, so it doesn't jump between them while the cursor moves.
+local function followCursor(tooltip)
+    local cursor = nativeHelpers.MousePosition()
+
+    if cursor == nil then
+        return
+    end
+
+    local target, origin = tooltip.target.xyGlobal, tooltip.parent.xyGlobal
+    local x, y = cursor.x - origin.x, cursor.y - origin.y
+
+    if tooltip.above == nil then
+        tooltip.above = y + tooltipOffset.below + tooltip.height > tooltip.parent.height - tooltipMargin
+    end
+
+    tooltip.cursorX, tooltip.cursorY = cursor.x - target.x, cursor.y - target.y
+    tooltip.options.x = math.floor(x + tooltipOffset.x)
+    tooltip.options.y = math.floor(tooltip.above and y - tooltip.height - tooltipOffset.above
+        or y + tooltipOffset.below)
+end
 
 function MapMenu:BeginHighlight(key)
     local row, reason = self:FindHighlightTarget(key)
@@ -63,7 +89,7 @@ end
 function MapMenu:AttachTooltip(row, target)
     self.interface.AttachTooltip(self, row, target)
     local tooltip = self.session.tooltips[row.name]
-    local show = tooltip.Show
+    local show, hide = tooltip.Show, tooltip.Hide
     local menu = self
 
     -- Gate native hover callbacks as well as the menu's per-frame Show call.
@@ -73,7 +99,13 @@ function MapMenu:AttachTooltip(row, target)
             and text.IsBlank(menu:GetDescription(row)) then
             return control:Hide()
         end
+        followCursor(control)
         return show(control)
+    end
+
+    function tooltip.Hide(control)
+        control.above = nil
+        return hide(control)
     end
 end
 
@@ -144,6 +176,9 @@ function MapMenu:TryExpandNameLabelCrop(layout, reservedWidth, allowWrap, unifor
         - reservedWidth - 16 or layout.width
     local maxHeight = viewport and viewport.height - (padding.height or 0) - session.top - session.bottom - 16
         or layout.height
+    -- Hosts can restrict growth further than the screen does.
+    maxWidth = math.min(maxWidth, session.maxWidth or maxWidth)
+    maxHeight = math.min(maxHeight, session.maxHeight or maxHeight)
     local sx, sy = layout.width / crop.width, layout.height / crop.height
     local extraWidth, extraHeight = math.max(0, maxWidth - layout.width), math.max(0, maxHeight - layout.height)
     local margins = {
@@ -316,6 +351,7 @@ function MapMenu:GetHovered()
         local destination = entry.destination
         local probe = self.tooltipProbes[entry.name]
         local target = (entry.disabled or entry.locked) and probe and probe.control or entry.click
+            or entry.native and entry.native.hoverTarget
 
         if target ~= nil and not target.hidden and not destination.hidden and target.visibleGlobal and target.isMouseOver
             and (ButtonIcon.IsAnchor(destination.anchor)

@@ -1,5 +1,3 @@
--- Representative items are shared by the Interfaces settings and debug item spawning.
--- World-object interfaces use their furniture or portable item equivalent.
 local L = require("impl/translations").Localize
 
 return {

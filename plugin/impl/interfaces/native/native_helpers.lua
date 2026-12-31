@@ -133,4 +133,17 @@ function native.FitLayoutHost(session, baseWidth, baseHeight, sizeMultiplier)
         math.max(1, math.floor(math.min(height, viewport.height - padding.height)))
 end
 
+-- The cursor's position in interface units, or nil while it is unavailable.
+function native.MousePosition()
+    local mouse = Mouse.GetPosition()
+
+    if mouse == nil then
+        return nil
+    end
+
+    local scale = math.max(1, tonumber(game.options.InterfaceScale.setting) or 100) / 100
+
+    return { x = mouse.x / scale, y = mouse.y / scale }
+end
+
 return native

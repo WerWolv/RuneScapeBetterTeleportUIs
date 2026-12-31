@@ -12,6 +12,13 @@ function text.Clean(value)
     return text.Trim(text.StripFormatting(value))
 end
 
+-- Returns the text in front of the suffix, or nil if the value doesn't end with it.
+function text.RemoveSuffix(value, suffix)
+    if #value > #suffix and value:sub(-#suffix) == suffix then
+        return text.Trim(value:sub(1, -#suffix - 1))
+    end
+end
+
 function text.IsBlank(value)
     return value == nil or value:match("^%s*$") ~= nil
 end

@@ -14,9 +14,6 @@ local function jewellery(outer, inner)
     }
 end
 
--- `image` and `sprite` accept a single resource/ID or an array drawn back-to-front.
--- Layers share the icon's dimensions, e.g. normal = { image = { baseImage, overlayImage } }.
--- The same form works in hovered, disabled and locked states, including sprite = { baseID, overlayID }.
 return {
     charterShip = {
         objectID = id.Obj.GRANDTREE_WARSHIP,

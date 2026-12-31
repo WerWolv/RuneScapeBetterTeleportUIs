@@ -333,6 +333,17 @@ end
 function TeleportMenu:ReleaseInterface()
 end
 
+-- Maps and slot menus share tooltip attachments and hover selection.
+function TeleportMenu:UpdateTooltips(hovered)
+    for name, tooltip in pairs(self.session.tooltips) do
+        if name == hovered then
+            tooltip:Show()
+        else
+            tooltip:Hide()
+        end
+    end
+end
+
 function TeleportMenu:GetHovered()
     return nil
 end

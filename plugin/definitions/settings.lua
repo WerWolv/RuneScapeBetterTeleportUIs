@@ -120,20 +120,27 @@ local interfaceSettings = {
     },
 }
 
-local interfaces = {}
-for _, interface in ipairs(require("definitions/teleport_interfaces")) do
-    interfaces[#interfaces + 1] = {
-        key = interface.module,
-        type = "boolean",
-        label = interface.name,
-        item = interface.item,
-        default = true,
-        details = interfaceSettings[interface.module],
-    }
+-- One toggle per registered menu module, sorted by name.
+local function menuToggles(definitions)
+    local toggles = {}
+
+    for _, definition in ipairs(definitions) do
+        toggles[#toggles + 1] = {
+            key = definition.module,
+            type = "boolean",
+            label = definition.name,
+            item = definition.item,
+            default = true,
+            details = interfaceSettings[definition.module],
+        }
+    end
+
+    table.sort(toggles, function(a, b)
+        return a.label < b.label
+    end)
+
+    return toggles
 end
-table.sort(interfaces, function(a, b)
-    return a.label < b.label
-end)
 
 return {
     {
@@ -197,7 +204,14 @@ return {
         label = "Available UI enhancements",
         description = "Options to enable or disable each UI change individually",
         widget = "impl/settings/interface_toggles",
-        settings = interfaces,
+        settings = menuToggles(require("definitions/teleport_interfaces")),
+    },
+    {
+        tab = "Right-click Menus",
+        label = "Maps in right-click menus",
+        description = "Options to enable or disable each right-click menu change individually",
+        widget = "impl/settings/interface_toggles",
+        settings = menuToggles(require("definitions/context_menus")),
     },
     {
         tab = "Debug",

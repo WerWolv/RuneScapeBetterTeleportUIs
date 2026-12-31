@@ -15,6 +15,7 @@ files["plugin/**/*.lua"] = {
         "ExecuteConsoleCommand",
         "GameKey",
         "Keyboard",
+        "MiniMenu",
         "Mouse",
         "LocShapeType",
         "PersistentDB",

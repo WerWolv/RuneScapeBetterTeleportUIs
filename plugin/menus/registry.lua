@@ -3,7 +3,7 @@ local log = require("impl/log")
 
 local registry = {}
 
-for _, definition in ipairs(require("definitions/teleport_interfaces")) do
+local function register(definition)
     local ok, classes = pcall(function()
         local exported = require("menus/" .. definition.module)
 
@@ -57,6 +57,12 @@ for _, definition in ipairs(require("definitions/teleport_interfaces")) do
         end
     else
         log.Once("Unable to load teleport menu " .. tostring(definition.module) .. ": " .. tostring(classes))
+    end
+end
+
+for _, definitions in ipairs({ require("definitions/teleport_interfaces"), require("definitions/context_menus") }) do
+    for _, definition in ipairs(definitions) do
+        register(definition)
     end
 end
 

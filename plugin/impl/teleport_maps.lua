@@ -296,7 +296,8 @@ end
 function teleportMaps.GetStatus()
     local current
     for _, entry in ipairs(interfaces or {}) do
-        if entry.detectedMenu ~= nil then
+        -- Tooltips and right-click menus must not replace the teleport interface that is actually open.
+        if entry.detectedMenu ~= nil and not entry.interface.isOverlay then
             -- A client window can close between our Draw callback and a consumer's query.
             if isVisible(entry) and (current == nil or entry.detectionOrder > current.detectionOrder) then
                 current = entry
@@ -569,6 +570,10 @@ function teleportMaps.Start()
         table.sort(entry.menus, function(a, b)
             return a.key < b.key
         end)
+
+        if entry.interface.Start ~= nil then
+            entry.interface:Start(entry.menus)
+        end
     end
 
     interfaces = discovered
@@ -592,6 +597,10 @@ function teleportMaps.Stop()
     for _, entry in ipairs(previous or {}) do
         releaseInterface(entry)
         entry.interface:InvalidateSnapshot()
+
+        if entry.interface.Stop ~= nil then
+            entry.interface:Stop()
+        end
     end
 
     detectionOrder = 0
