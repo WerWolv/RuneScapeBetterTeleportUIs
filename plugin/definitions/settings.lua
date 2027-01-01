@@ -22,6 +22,24 @@ local function aliasGroup(aliases)
 end
 
 local interfaceSettings = {
+    ["slots/slayer_cape"] = {
+        {
+            label = "Interface",
+            settings = {
+                {
+                    key = "slayerCapeInterfaceStyle",
+                    type = "choice",
+                    label = "Interface Style",
+                    description = "The way the teleport options are presented",
+                    choices = {
+                        { value = "slots", label = "Slayer Master Grid" },
+                        { value = "map", label = "World map" },
+                    },
+                    default = "slots",
+                },
+            },
+        },
+    },
     ["maps/tirannwn_quiver"] = {
         {
             label = "Interface",

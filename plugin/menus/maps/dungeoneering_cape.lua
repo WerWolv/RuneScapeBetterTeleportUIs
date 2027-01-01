@@ -88,8 +88,7 @@ function DungeoneeringCapePage1:Define()
                 id = "next",
                 nameOverride = "Next",
                 icons = teleportIcons.nextArrow,
-                point = {x = 560 - 24, y = 290},
-                hotkeyOffset = { x = -25, y = 0 },
+                anchor = "bottomRight",
             }
         },
     }
@@ -166,8 +165,7 @@ function DungeoneeringCapePage2:Define()
                 id = "next",
                 nameOverride = "Next",
                 icons = teleportIcons.nextArrow,
-                point = {x = 560 - 24, y = 290},
-                hotkeyOffset = { x = -25, y = 0 },
+                anchor = "bottomRight",
             }
         },
     }
@@ -202,8 +200,7 @@ function DungeoneeringCapePage3:Define()
                 id = "back",
                 nameOverride = "Next",
                 icons = teleportIcons.nextArrow,
-                point = {x = 560 - 24, y = 290},
-                hotkeyOffset = { x = -25, y = 0 },
+                anchor = "bottomRight",
             }
         },
     }

@@ -78,6 +78,12 @@ function MapMenu:BeginVisuals()
     self.iconView:BindInput(self.session.menu.rows)
     self.tooltipProbes = {}
     for index, row in ipairs(self.session.menu.rows) do
+        local destination = row.destination
+
+        if destination.anchor ~= nil and destination.hotkeyOffset == nil and not destination.hidden then
+            destination.hotkeyOffset = ButtonIcon.AnchorHotkeyOffset(destination)
+        end
+
         self.tooltipProbes[row.name] = {
             target = self.session.tooltips[row.name] and self:GetTooltipTarget(row, index) or nil,
             description = self:GetDescription(row),

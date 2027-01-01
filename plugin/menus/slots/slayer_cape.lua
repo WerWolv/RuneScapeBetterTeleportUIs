@@ -1,10 +1,68 @@
 local ModalChoiceMenu = require("impl/interfaces/native/modal_choice_menu")
+local MapMenu = require("impl/interfaces/presentations/map_menu")
 local ModelSlotMenu = require("impl/interfaces/presentations/model_slot_menu")
+local backgrounds = require("definitions/backgrounds")
 local teleportIcons = require("definitions/teleport_icons")
 local descriptions = require("definitions/descriptions")
+local settings = require("impl/settings")
 local text = require("impl/text")
-local SlayerCapePage1 = ModelSlotMenu.Create(ModalChoiceMenu, "slayerCapePage1")
-local SlayerCapePage2 = ModelSlotMenu.Create(ModalChoiceMenu, "slayerCapePage2")
+
+-- Create a page that is shown as a slot menu or a map, depending on the setting
+local function createPage(key)
+    local slots, map = ModelSlotMenu.Create(ModalChoiceMenu, key), MapMenu.Create(ModalChoiceMenu, key)
+
+    local function selected()
+        local value = settings.Get("slayerCapeInterfaceStyle")
+        if value == "map" then return map end
+        if value == "slots" then return slots end
+        return nil
+    end
+
+    for _, class in ipairs({ slots, map }) do
+        function class:Matches(snapshot)
+            return getmetatable(self) == selected() and ModalChoiceMenu.Matches(self, snapshot)
+        end
+
+        function class:Match(snapshot)
+            local presentation = selected()
+
+            if getmetatable(self) ~= presentation then
+                -- The setting changed. Only the previous presentation can clean up after itself.
+                if self.session ~= nil then
+                    self:Release()
+                end
+
+                setmetatable(self, presentation)
+                self.definition = self.definitions[presentation]
+            end
+
+            return ModalChoiceMenu.Match(self, snapshot)
+        end
+    end
+
+    function slots:New()
+        local menu = ModalChoiceMenu.New(self)
+        menu.enabledSetting, menu.pageGroup = self.enabledSetting, self.pageGroup
+        menu.definitions = {
+            [slots] = menu.definition,
+            [map] = {
+                title = menu.definition.title,
+                background = backgrounds.runescapeSurfaceFull,
+                noBackgroundCrop = true,
+                sizeMultiplier = 1.25,
+                icons = teleportIcons.slayerMaster,
+                entries = menu.definition.entries,
+            },
+        }
+
+        return menu
+    end
+
+    return slots
+end
+
+local SlayerCapePage1 = createPage("slayerCapePage1")
+local SlayerCapePage2 = createPage("slayerCapePage2")
 
 local distance = 400
 local offset = {
@@ -43,6 +101,7 @@ function SlayerCapePage1:Define()
         entries = {
             [id.NPC.BOUNTY_MANDRITH] = {
                 id = "mandrith",
+                point = { x = 290, y = 20 },
                 hotkey = "1",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = 500,
@@ -54,6 +113,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_8_DINO_ISLAND] = {
                 id = "laniakea",
+                point = { x = 550, y = 27 },
                 hotkey = "2",
                 animID = id.Seq.DINO_SLAYER_MASTER_IDLE,
                 viewDistance = distance,
@@ -62,6 +122,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_7_IORWERTH] = {
                 id = "morvran",
+                point = { x = 50, y = 128 },
                 hotkey = "3",
                 animID = id.Seq.ELF_2014_SLAYER_MASTER_IDLE,
                 viewDistance = distance,
@@ -73,6 +134,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_6_KURADAL] = {
                 id = "kuradal",
+                point = { x = 142, y = 90 },
                 hotkey = "4",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -81,6 +143,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_5_LAPALOK] = {
                 id = "lapalok",
+                point = { x = 240, y = 222 },
                 hotkey = "5",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -89,6 +152,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_5_DURADEL] = {
                 id = "duradel",
+                point = { x = 240, y = 222 },
                 hotkey = "5",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -97,6 +161,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SMKI_SUMONA_MULTI] = {
                 id = "sumona",
+                point = { x = 374, y = 234 },
                 hotkey = "6",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -105,6 +170,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_4] = {
                 id = "chealdar",
+                point = { x = 340, y = 180 },
                 hotkey = "7",
                 animID = id.Seq.FAIRYKIT_FAIRY_QUEEN_READY,
                 viewDistance = distance,
@@ -116,6 +182,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_2_MAZCHNA] = {
                 id = "mazchna",
+                point = { x = 423, y = 87 },
                 hotkey = "8",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -124,6 +191,7 @@ function SlayerCapePage1:Define()
             },
             [id.NPC.SLAYER_MASTER_2A_FORT_SLAYER] = {
                 id = "raptor",
+                point = { x = 380, y = 73 },
                 hotkey = "9",
                 animID = id.Seq.SIGHERO_RAPTOR_CASUAL_READY,
                 viewDistance = distance,
@@ -147,6 +215,7 @@ function SlayerCapePage2:Define()
         entries = {
             [id.NPC.SLAYER_MASTER_3] = {
                 id = "vannaka",
+                point = { x = 302, y = 86 },
                 hotkey = "1",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -155,6 +224,7 @@ function SlayerCapePage2:Define()
             },
             [id.NPC.SLAYER_MASTER_1A_JACQUELYN] = {
                 id = "jacquelyn",
+                point = { x = 343, y = 177 },
                 hotkey = "2",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -163,6 +233,7 @@ function SlayerCapePage2:Define()
             },
             [id.NPC.SLAYER_MASTER_1_SPRIA] = {
                 id = "spria",
+                point = { x = 257, y = 73 },
                 hotkey = "3",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,
@@ -171,6 +242,7 @@ function SlayerCapePage2:Define()
             },
             [id.NPC.SLAYER_MASTER_1_TUREAL] = {
                 id = "turael",
+                point = { x = 257, y = 73 },
                 hotkey = "3",
                 animID = id.Seq.HUMAN_READY,
                 viewDistance = distance,

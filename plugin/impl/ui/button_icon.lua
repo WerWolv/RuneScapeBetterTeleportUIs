@@ -15,7 +15,9 @@ local anchors = {
     bottomLeft = { x = 0, y = 1 },
     bottomRight = { x = 1, y = 1 },
 }
-local anchorPadding = 12
+-- Distance between an anchored icon at its largest size and the edges of the map.
+local anchorPadding = { x = 4, y = 4 }
+local anchorHotkeyGap = 9
 local hoverScale = 1.1
 local highlightScale = 1.1
 local unfocusedAlpha = 0.35
@@ -54,6 +56,12 @@ function buttonIcon.IsAnchor(anchor)
     return anchors[anchor] ~= nil
 end
 
+function buttonIcon.AnchorHotkeyOffset(destination)
+    local offset = buttonIcon.Dimensions(destination.icons) / 2 + anchorHotkeyGap
+
+    return { x = anchors[destination.anchor].x == 0 and offset or -offset, y = 0 }
+end
+
 -- Anchor centres are viewport-relative and fixed across hover states. A point on an
 -- anchored entry is ignored; it is never a map location or part of the map crop.
 function buttonIcon.Position(background, destination, width, height)
@@ -63,10 +71,8 @@ function buttonIcon.Position(background, destination, width, height)
 
         local iconWidth, iconHeight = buttonIcon.Dimensions(destination.icons)
         local hoverWidth, hoverHeight = buttonIcon.Dimensions(destination.icons, true, true)
-        local padding = buttonIcon.HighlightPadding(hoverWidth, hoverHeight)
-        hoverWidth, hoverHeight = hoverWidth + padding * 2, hoverHeight + padding * 2
-        local insetX = math.min(width / 2, anchorPadding + math.max(iconWidth, hoverWidth) / 2)
-        local insetY = math.min(height / 2, anchorPadding + math.max(iconHeight, hoverHeight) / 2)
+        local insetX = math.min(width / 2, anchorPadding.x + math.max(iconWidth, hoverWidth) / 2)
+        local insetY = math.min(height / 2, anchorPadding.y + math.max(iconHeight, hoverHeight) / 2)
         return anchor.x == 0 and insetX or width - insetX,
             anchor.y == 0 and insetY or height - insetY
     end
