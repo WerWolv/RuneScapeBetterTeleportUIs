@@ -64,6 +64,7 @@ function ArcJournal:Define()
         title = "The Arc",
         background = backgrounds.arcParchment,
         noBackgroundCrop = true,
+        showTeleportNames = false,
         sizeMultiplier = 1.5,
         decorations = {
             { sprite = id.Sprite.ELR_MAP_COMPASS,         x = 590, y = 18,  width = 110, height = 110 },
