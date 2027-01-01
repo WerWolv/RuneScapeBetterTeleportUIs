@@ -84,7 +84,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.ship,
                 hotkeyOffset = { x = 70, y = -50 },
             },
-            ["^2%. Waiko%. %((%d+)%)$"] = {
+            ["^2%. Waiko%. %(([%d,]+)%)$"] = {
                 id = "waiko",
                 nameOverride = "Waiko",
                 description = teleportsRemaining,
@@ -92,7 +92,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.waiko,
                 hotkeyOffset = { x = 28, y = -24 },
             },
-            ["^3%. Whale's Maw%. %((%d+)%)$"] = {
+            ["^3%. Whale's Maw%. %(([%d,]+)%)$"] = {
                 id = "whalesmaw",
                 nameOverride = "Whale's Maw",
                 description = teleportsRemaining,
@@ -100,7 +100,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.whalesMaw,
                 hotkeyOffset = { x = 24, y = -8 },
             },
-            ["^4%. Aminishi%. %((%d+)%)$"] = {
+            ["^4%. Aminishi%. %(([%d,]+)%)$"] = {
                 id = "aminishi",
                 nameOverride = "Aminishi",
                 description = teleportsRemaining,
@@ -108,7 +108,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.aminishi,
                 hotkeyOffset = { x = 40, y = -40 },
             },
-            ["^5%. Cyclosis%. %((%d+)%)$"] = {
+            ["^5%. Cyclosis%. %(([%d,]+)%)$"] = {
                 id = "cyclosis",
                 nameOverride = "Cyclosis",
                 description = teleportsRemaining,
@@ -116,7 +116,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.cyclosis,
                 hotkeyOffset = { x = 24, y = -18 },
             },
-            ["^6%. Tuai Leit%. %((%d+)%)$"] = {
+            ["^6%. Tuai Leit%. %(([%d,]+)%)$"] = {
                 id = "tuaileit",
                 nameOverride = "Tuai Leit",
                 description = teleportsRemaining,
@@ -124,7 +124,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.tuaiLeit,
                 hotkeyOffset = { x = 30, y = -30 },
             },
-            ["^7%. The Islands That Once Were Turtles%. %((%d+)%)$"] = {
+            ["^7%. The Islands That Once Were Turtles%. %(([%d,]+)%)$"] = {
                 id = "turtleislands",
                 nameOverride = "The Islands That Once Were Turtles",
                 description = teleportsRemaining,
@@ -132,7 +132,7 @@ function ArcJournal:Define()
                 icons = teleportIcons.arcIslands.turtleIslands,
                 hotkeyOffset = { x = 75, y = -30 },
             },
-            ["^8%. Goshima%. %((%d+)%)$"] = {
+            ["^8%. Goshima%. %(([%d,]+)%)$"] = {
                 id = "goshima",
                 nameOverride = "Goshima",
                 description = teleportsRemaining,
