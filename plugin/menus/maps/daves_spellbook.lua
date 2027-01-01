@@ -20,7 +20,7 @@ function DavesSpellbook:Define()
                 id = "watchtower",
                 nameOverride = "Observatory",
                 description = tabletsRemaining,
-                point = {x = 123, y = 176},
+                point = {x = 123, y = 188},
                 icons = teleportIcons.chippedTeleportTablets.watchtower,
             },
             ["^2%. Camelot %((%d+)%)$"] = {
@@ -41,7 +41,7 @@ function DavesSpellbook:Define()
                 id = "ardougne",
                 nameOverride = "West Ardougne",
                 description = tabletsRemaining,
-                point = {x = 147, y = 141},
+                point = {x = 147, y = 130},
                 icons = teleportIcons.chippedTeleportTablets.ardougne,
             },
             ["^5%. Lumbridge %((%d+)%)$"] = {

@@ -39,7 +39,7 @@ return {
     spellMenu("varrockTeleport", id.Struct.MAGIC_TELEPORT_VARROCK, id.Sprite.SPELL_ICON_STANDARD_TELEPORT_VARROCK, {
         ["Cast"] = { hidden = true },
         ["Varrock"] = { id = "varrock", nameOverride = "Varrock Fountain", point = { x = 351, y = 105 } },
-        ["Grand Exchange"] = { id = "varrock-ge", point = { x = 333, y = 92 } },
+        ["Grand Exchange"] = { id = "varrock-ge", point = { x = 330, y = 90 } },
         ["North Altar"] = { id = "varrock-church", point = { x = 362, y = 80 } },
     }),
     spellMenu("camelotTeleport", id.Struct.MAGIC_TELEPORT_CAMELOT, id.Sprite.SPELL_ICON_STANDARD_TELEPORT_CAMELOT, {
