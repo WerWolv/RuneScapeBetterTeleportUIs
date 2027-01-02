@@ -4,8 +4,8 @@
 
 -- Standard MODAL_WINDOW, FULLMODAL_WINDOW and MES_WINDOW hosts are detected.
 -- Standard sibling names (_CONTENT, _BACKGROUND, _BORDER, _CLOSE_BUTTON) are
--- resolved automatically. A nonstandard interface can use a table instead:
--- [id.Component.EXAMPLE__WINDOW] = {
+-- resolved automatically from the window's name. A nonstandard interface can use a table instead:
+-- EXAMPLE__WINDOW = {
 --     host = id.Component.TOPLEVEL_V2__EXAMPLE_WINDOW,
 --     content = id.Component.EXAMPLE__CONTENT,
 --     close = id.Component.EXAMPLE__CLOSE,
@@ -17,29 +17,29 @@
 return {
     always = {
         -- Interfaces that need custom dragging because of changes made by this plugin
-        [id.Component.MODAL_CHOICE__MODAL_DIALOG_WINDOW] = true,                            -- Regular multi-choice selection window
+        MODAL_CHOICE__MODAL_DIALOG_WINDOW = true,                            -- Regular multi-choice selection window
         -- Borrow the message host without carrying menu movement back to the chat box.
-        [id.Component.CHOICE_V2__WINDOW] = { sharePosition = false },
-        [id.Component.FAIRYRINGS__MAINMODAL_WINDOW] = true,                                 -- Fairy Rings
-        [id.Component.CONSTRUCTION_HOUSE_FURNITURE_PORTAL_NEXUS__MAINMODAL_WINDOW] = true,  -- Portal Nexus
+        CHOICE_V2__WINDOW = { sharePosition = false },
+        FAIRYRINGS__MAINMODAL_WINDOW = true,                                 -- Fairy Rings
+        CONSTRUCTION_HOUSE_FURNITURE_PORTAL_NEXUS__MAINMODAL_WINDOW = true,  -- Portal Nexus
 
         -- Interfaces that need custom dragging because they're utterly broken in-game
-        [id.Component.TELEPORT_LIST__MAINMODAL_WINDOW] = true,                  -- Jewellery Box, fully broken drag
-        [id.Component.NECRO_RITUAL_RECIPE_SELECTION__MAINMODAL_WINDOW] = true,  -- Necromancy Rituals, fully broken drag
-        [id.Component.MS_SMITHING_MAKEX__MAINMODAL_WINDOW] = true,              -- Smithing interface, not draggable at all
+        TELEPORT_LIST__MAINMODAL_WINDOW = true,                  -- Jewellery Box, fully broken drag
+        NECRO_RITUAL_RECIPE_SELECTION__MAINMODAL_WINDOW = true,  -- Necromancy Rituals, fully broken drag
+        MS_SMITHING_MAKEX__MAINMODAL_WINDOW = true,              -- Smithing interface, not draggable at all
 
     },
     optional = {
         -- Interfaces that have _way_ too large hitboxes due to the interface category they've been grouped into
         -- These fixes can be conditionally enabled through the settings because in order to fix them, they need to be detached from
         -- that category which might not be desired
-        [id.Component.THAS_LODESTONE_MAP__LODESTONE_WINDOW] = true,             -- Lodestone Map
-        [id.Component.ARCH_RELIC_MANAGEMENT__MAINMODAL_WINDOW] = true,          -- Archaeology Relic management
-        [id.Component.ARCH_RESEARCH_MANAGEMENT__MAINMODAL_WINDOW] = true,       -- Archaeology Research Management
-        [id.Component.DIV_CONVERTING__MODAL_DIALOG_WINDOW] = true,              -- Divination Conversion settings
-        [id.Component.SKILL_TREE__MAINMODAL_WINDOW] = true,                     -- Necromancy Skill tree
-        [id.Component.MISC_BOTH_MANAGE__MAINMODAL_WINDOW] = true,               -- Miscellania management
-        [id.Component.MAGIC_CARPET__WINDOW] = true,                             -- Magic carpet
-        [id.Component.REWARDSHOP__MAINMODAL_WINDOW] = true,                     -- Reward shop
+        THAS_LODESTONE_MAP__LODESTONE_WINDOW = true,             -- Lodestone Map
+        ARCH_RELIC_MANAGEMENT__MAINMODAL_WINDOW = true,          -- Archaeology Relic management
+        ARCH_RESEARCH_MANAGEMENT__MAINMODAL_WINDOW = true,       -- Archaeology Research Management
+        DIV_CONVERTING__MODAL_DIALOG_WINDOW = true,              -- Divination Conversion settings
+        SKILL_TREE__MAINMODAL_WINDOW = true,                     -- Necromancy Skill tree
+        MISC_BOTH_MANAGE__MAINMODAL_WINDOW = true,               -- Miscellania management
+        MAGIC_CARPET__WINDOW = true,                             -- Magic carpet
+        REWARDSHOP__MAINMODAL_WINDOW = true,                     -- Reward shop
     }
 }

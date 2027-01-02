@@ -15,44 +15,43 @@ local function component(componentID)
     return componentID ~= nil and ui.Interfaces:GetComponent(componentID) or nil
 end
 
+-- Looking up an unknown component name doesn't reliably return nil, so check
+-- which of the possible components really exists inside the window.
+local function findWithin(window, componentIDs)
+    for _, componentID in pairs(componentIDs) do
+        local control = component(componentID)
+        if control ~= nil and components.IsWithin(control, window) then return control end
+    end
+end
+
 local function initialize()
     if initialized then return end
     initialized = true
-    local names = {}
-    for name, value in pairs(id.Component) do
-        if type(name) == "number" and type(value) == "string" then
-            names[name] = value
-        elseif type(name) == "string" and type(value) == "number" then
-            names[value] = name
-        end
-    end
-    local function register(windowID, definition, optional)
+    local function register(name, definition, optional)
         -- Accept earlier registrations too, but both modes now use the same
         -- drag implementation: native scripts cannot safely share fitted hosts.
         assert(type(definition) == "table" or definition == true
             or definition == "size" or definition == "drag", "Invalid window fix registration")
         local options = type(definition) == "table" and definition or {}
-        local name = names[windowID] or ""
-        local prefix = name:match("^(.-__)") or ""
-        local function sibling(suffix, fallback)
-            return id.Component[name .. suffix] or id.Component[prefix .. fallback]
+        local prefix = name:match("^(.-__)")
+        local function siblings(part)
+            return { id.Component[name .. "_" .. part], id.Component[prefix .. part] }
         end
+        local close = siblings("CLOSE_BUTTON")
+        close[#close + 1] = id.Component[prefix .. "CLOSE"]
         entries[#entries + 1] = {
-            id = windowID, options = options, optional = optional,
-            content = options.content or sibling("_CONTENT", "CONTENT"),
-            close = options.close or sibling("_CLOSE_BUTTON", "CLOSE_BUTTON") or id.Component[prefix .. "CLOSE"],
-            frame = options.frame or {
-                sibling("_BACKGROUND", "BACKGROUND"),
-                sibling("_BORDER", "BORDER"),
-            },
+            id = id.Component[name], options = options, optional = optional,
+            content = options.content and { options.content } or siblings("CONTENT"),
+            close = options.close and { options.close } or close,
+            frames = options.frame or { siblings("BACKGROUND"), siblings("BORDER") },
         }
     end
-    for windowID, definition in pairs(definitions.always) do
-        register(windowID, definition, false)
+    for name, definition in pairs(definitions.always) do
+        register(name, definition, false)
     end
-    for windowID, definition in pairs(definitions.optional) do
-        if definitions.always[windowID] == nil then
-            register(windowID, definition, true)
+    for name, definition in pairs(definitions.optional) do
+        if definitions.always[name] == nil then
+            register(name, definition, true)
         end
     end
     table.sort(entries, function(a, b) return a.id < b.id end)
@@ -175,9 +174,9 @@ local function begin(entry, window, host, bounds)
     -- Store ownership before constructors that can fail part-way through.
     entry.session = session
     assert(host ~= window or bounds == window, "A separate host is required when bounds differs from window")
-    for _, frameID in pairs(entry.frame) do
-        local frame = component(frameID)
-        if frame ~= nil and components.IsWithin(frame, window) then
+    for _, frameIDs in ipairs(entry.frames) do
+        local frame = findWithin(window, type(frameIDs) == "table" and frameIDs or { frameIDs })
+        if frame ~= nil then
             session.frame[#session.frame + 1] = { control = frame }
         end
     end
@@ -260,12 +259,12 @@ local function update(entry, session)
     session.windowPosition = { x = applied.x, y = applied.y }
     session.appliedWindowPosition = session.windowPosition
     session.windowPlacement:Applied(bounds)
-    local content = component(entry.content)
-    session.top = entry.options.headerHeight or (content ~= nil and components.IsWithin(content, window)
+    local content = findWithin(window, entry.content)
+    session.top = entry.options.headerHeight or (content ~= nil
         and math.max(0, content.xyGlobal.y - bounds.xyGlobal.y) or 32)
     session.top = math.max(0, math.min(bounds.height, session.top))
-    local close = component(entry.close)
-    session.close = close ~= nil and components.IsWithin(close, window) and {
+    local close = findWithin(window, entry.close)
+    session.close = close ~= nil and {
         control = close, width = close.width,
         right = bounds.xyGlobal.x + bounds.width - close.xyGlobal.x - close.width,
     } or nil
